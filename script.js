@@ -43,6 +43,26 @@ try {
   const toast = document.getElementById('toast');
   function showToast(message) { if (!toast) return; toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
 
+  // --- CONSENTIMIENTO PARENTAL ---
+  const consentOverlay = document.getElementById('consentOverlay');
+  const consentCheck = document.getElementById('consentCheck');
+  const btnAcceptConsent = document.getElementById('btnAcceptConsent');
+  const alreadyConsented = safeLocalStorageGet('mathLiveConsentAccepted');
+  if (alreadyConsented && consentOverlay) {
+    consentOverlay.classList.remove('active');
+  }
+  if (consentCheck && btnAcceptConsent) {
+    consentCheck.addEventListener('change', () => {
+      btnAcceptConsent.disabled = !consentCheck.checked;
+      btnAcceptConsent.style.opacity = consentCheck.checked ? '1' : '0.5';
+    });
+    btnAcceptConsent.addEventListener('click', () => {
+      if (!consentCheck.checked) { showToast("Por favor, marca la casilla de aceptación."); return; }
+      safeLocalStorageSet('mathLiveConsentAccepted', 'true');
+      consentOverlay.classList.remove('active');
+    });
+  }
+
   const registerOverlay = document.getElementById('registerOverlay');
   const btnRegister = document.getElementById('btnRegister');
   if (btnRegister) {
@@ -66,6 +86,19 @@ try {
   const navMenu = document.getElementById('navMenu');
   if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
   if (navMenu) navMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => navMenu.classList.remove('open')));
+
+  // --- MODO NOCTURNO ---
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  if (darkModeToggle) {
+    const savedDark = safeLocalStorageGet('mathLiveDarkMode');
+    if (savedDark === 'true') { document.body.classList.add('dark-mode'); darkModeToggle.textContent = '☀️'; }
+    darkModeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      darkModeToggle.textContent = isDark ? '☀️' : '🌙';
+      safeLocalStorageSet('mathLiveDarkMode', isDark ? 'true' : 'false');
+    });
+  }
 
   const tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(btn => {
@@ -459,6 +492,330 @@ try {
   function toggleFractionSlice(slice) { if (slice.classList.contains('shaded')) { slice.classList.remove('shaded'); fracShadedCount--; } else { slice.classList.add('shaded'); fracShadedCount++; playSound('pop'); } }
   if (checkFracBtn) checkFracBtn.addEventListener('click', () => { if (fracCurrentDenom === 0 || fracShadedCount === 0) { showToast("Divide y pinta el círculo primero."); return; } const userValue = fracShadedCount / fracCurrentDenom; if (Math.abs(userValue - fracCorrectValue) < 0.01) { petData.points += 15; petData.xp += 15; petData.happy = Math.min(100, petData.happy + 5); petData.health = Math.min(100, petData.health + 5); updateHUD(); savePetData(); checkPetEvolution(); showToast("¡Fracción correcta! +15 puntos y +15 XP."); if (jumpAnimName) playAction(jumpAnimName, 2000); setTimeout(generateFractionGame, 1500); analytics.correct_answers++; syncAnalytics(); } else { showToast("¡Casi! Revisa tus porciones."); if (hitAnimName) playAction(hitAnimName, 1500); analytics.wrong_answers++; syncAnalytics(); } });
   if (resetFracBtn) resetFracBtn.addEventListener('click', generateFractionGame); generateFractionGame();
+
+  // ============================================================
+  // DIDÁCTICA VISUAL: APRENDER FRACCIONES PASO A PASO
+  // ============================================================
+  const fractionLessons = [
+    {
+      id: 'sum-mismo',
+      title: 'Suma con mismo denominador',
+      operation: '1/4 + 2/4 = ?',
+      steps: [
+        {
+          title: 'Mira la primera fracción',
+          text: '1/4 significa 1 pedacito pintado de 4 pedacitos iguales. 🍕',
+          circles: [{ denom: 4, shaded: 1, label: '1/4' }]
+        },
+        {
+          title: 'Mira la segunda fracción',
+          text: '2/4 significa 2 pedacitos pintados de 4 iguales. 🍕',
+          circles: [{ denom: 4, shaded: 2, label: '2/4' }]
+        },
+        {
+          title: '¡Los pedacitos son del mismo tamaño!',
+          text: 'Como los dos tienen 4 pedacitos iguales, podemos juntarlos. 😊',
+          circles: [
+            { denom: 4, shaded: 1, label: '1/4', op: '+' },
+            { denom: 4, shaded: 2, label: '2/4' }
+          ]
+        },
+        {
+          title: '¡La respuesta es 3/4!',
+          text: '1 + 2 = 3 pedacitos pintados. ¡Tachán! 🎉',
+          circles: [{ denom: 4, shaded: 3, label: '3/4', celebrate: true }],
+          reward: true
+        }
+      ]
+    },
+    {
+      id: 'sum-distinto',
+      title: 'Suma con distinto denominador',
+      operation: '1/2 + 1/4 = ?',
+      steps: [
+        {
+          title: 'Mira la primera fracción',
+          text: '1/2 significa 1 pedacito pintado de 2 pedacitos iguales. 🍕',
+          circles: [{ denom: 2, shaded: 1, label: '1/2' }]
+        },
+        {
+          title: 'Mira la segunda fracción',
+          text: '1/4 significa 1 pedacito pintado de 4 pedacitos más chiquitos. 🍕',
+          circles: [{ denom: 4, shaded: 1, label: '1/4' }]
+        },
+        {
+          title: '¡Oops! Los pedacitos son de distinto tamaño',
+          text: 'No podemos juntarlos así porque son de tamaños diferentes. 🤔',
+          circles: [
+            { denom: 2, shaded: 1, label: '1/2', op: '+' },
+            { denom: 4, shaded: 1, label: '1/4', warning: true }
+          ]
+        },
+        {
+          title: 'Cortamos el 1/2 en pedacitos más chiquitos',
+          text: 'Si cortamos cada mitad en 2 partes, tenemos 4 pedacitos iguales. ¡1/2 es lo mismo que 2/4!',
+          circles: [{ denom: 4, shaded: 2, label: '1/2 = 2/4', highlight: true, large: true }]
+        },
+        {
+          title: '¡Ahora sí podemos sumar!',
+          text: '2/4 + 1/4 = 3 pedacitos pintados. ¡La respuesta es 3/4! 🎉',
+          circles: [{ denom: 4, shaded: 3, label: '3/4', celebrate: true }],
+          reward: true
+        }
+      ]
+    },
+    {
+      id: 'res-mismo',
+      title: 'Resta con mismo denominador',
+      operation: '3/4 - 1/4 = ?',
+      steps: [
+        {
+          title: 'Empiezas con 3/4',
+          text: 'Tienes 3 pedacitos pintados de 4 iguales. 🍕',
+          circles: [{ denom: 4, shaded: 3, label: '3/4' }]
+        },
+        {
+          title: 'Vamos a quitar 1 pedacito',
+          text: 'El pedacito amarillo es el que vamos a borrar. ✏️',
+          circles: [{ denom: 4, shaded: 3, label: 'quitar 1', removingIdx: 2 }]
+        },
+        {
+          title: '¡Quitamos 1 pedacito!',
+          text: 'Mira cómo desaparece un pedacito pintado. 👀',
+          circles: [{ denom: 4, shaded: 2, label: 'quedan 2' }]
+        },
+        {
+          title: '¡La respuesta es 2/4!',
+          text: '3 - 1 = 2 pedacitos pintados. ¡Tachán! 🎉',
+          circles: [{ denom: 4, shaded: 2, label: '2/4', celebrate: true }],
+          reward: true
+        }
+      ]
+    },
+    {
+      id: 'res-distinto',
+      title: 'Resta con distinto denominador',
+      operation: '1/2 - 1/4 = ?',
+      steps: [
+        {
+          title: 'Empiezas con 1/2',
+          text: 'Tienes 1 pedacito pintado de 2 iguales. 🍕',
+          circles: [{ denom: 2, shaded: 1, label: '1/2' }]
+        },
+        {
+          title: 'Vamos a quitar 1/4',
+          text: 'Queremos borrar 1 pedacito de 4 más chiquitos. ¡Pero son de distinto tamaño! 🤔',
+          circles: [
+            { denom: 2, shaded: 1, label: '1/2', op: '-' },
+            { denom: 4, shaded: 1, label: '1/4', warning: true }
+          ]
+        },
+        {
+          title: 'Cortamos el 1/2 en pedacitos más chiquitos',
+          text: 'Cortamos cada mitad en 2 partes. ¡1/2 es lo mismo que 2/4!',
+          circles: [{ denom: 4, shaded: 2, label: '1/2 = 2/4', highlight: true, large: true }]
+        },
+        {
+          title: 'Ahora sí podemos quitar 1 pedacito',
+          text: 'El pedacito amarillo es el que vamos a borrar. ✏️',
+          circles: [{ denom: 4, shaded: 2, label: 'quitar 1', removingIdx: 1 }]
+        },
+        {
+          title: '¡La respuesta es 1/4!',
+          text: '2 - 1 = 1 pedacito pintado. ¡Tachán! 🎉',
+          circles: [{ denom: 4, shaded: 1, label: '1/4', celebrate: true }],
+          reward: true
+        }
+      ]
+    }
+  ];
+
+  let currentLessonIdx = 0;
+  let currentStepIdx = 0;
+  let completedFracLessons = {};
+  try {
+    const savedLessons = safeLocalStorageGet('mathLiveFracLessons');
+    if (savedLessons) completedFracLessons = JSON.parse(savedLessons);
+  } catch(e) {}
+
+  function saveCompletedLessons() { safeLocalStorageSet('mathLiveFracLessons', JSON.stringify(completedFracLessons)); }
+
+  const fracLessonSelector = document.getElementById('fracLessonSelector');
+  const fracLessonOp = document.getElementById('fracLessonOp');
+  const fracLessonTitle = document.getElementById('fracLessonTitle');
+  const fracStepIndicator = document.getElementById('fracStepIndicator');
+  const fracStepTitle = document.getElementById('fracStepTitle');
+  const fracStepText = document.getElementById('fracStepText');
+  const fracStepVisual = document.getElementById('fracStepVisual');
+  const fracPrevStepBtn = document.getElementById('fracPrevStepBtn');
+  const fracNextStepBtn = document.getElementById('fracNextStepBtn');
+  const fracPracticeBtn = document.getElementById('fracPracticeBtn');
+
+  function initFractionLessonSelector() {
+    if (!fracLessonSelector) return;
+    fracLessonSelector.innerHTML = '';
+    fractionLessons.forEach((lesson, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'frac-lesson-btn interactive';
+      if (idx === currentLessonIdx) btn.classList.add('active');
+      btn.textContent = (completedFracLessons[lesson.id] ? '✓ ' : '') + lesson.title;
+      btn.addEventListener('click', () => {
+        currentLessonIdx = idx;
+        currentStepIdx = 0;
+        initFractionLessonSelector();
+        renderFractionLessonStep();
+      });
+      fracLessonSelector.appendChild(btn);
+    });
+  }
+
+  function drawLessonCircle(denom, shaded, opts) {
+    opts = opts || {};
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex flex-col items-center';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('class', 'frac-lesson-svg' + (opts.large ? ' large' : ''));
+
+    const r = 40, cx = 50, cy = 50;
+    if (denom === 1) {
+      const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circ.setAttribute('cx', cx);
+      circ.setAttribute('cy', cy);
+      circ.setAttribute('r', r);
+      circ.setAttribute('class', 'frac-lesson-slice' + (shaded >= 1 ? ' shaded' : ''));
+      svg.appendChild(circ);
+    } else {
+      for (let i = 0; i < denom; i++) {
+        const startAngle = (i * 2 * Math.PI / denom) - Math.PI / 2;
+        const endAngle = ((i + 1) * 2 * Math.PI / denom) - Math.PI / 2;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M ' + cx + ' ' + cy + ' L ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2 + ' ' + y2 + ' Z');
+        let cls = 'frac-lesson-slice';
+        if (i < shaded) cls += ' shaded';
+        if (opts.removingIdx !== undefined && i === opts.removingIdx) cls += ' removing';
+        path.setAttribute('class', cls);
+        svg.appendChild(path);
+      }
+    }
+
+    if (opts.celebrate) svg.classList.add('frac-step-celebrate');
+    if (opts.warning) svg.classList.add('frac-step-warning');
+    if (opts.highlight) svg.classList.add('frac-step-highlight');
+
+    wrapper.appendChild(svg);
+
+    if (opts.label) {
+      const lbl = document.createElement('div');
+      lbl.className = 'frac-lesson-label';
+      lbl.textContent = opts.label;
+      wrapper.appendChild(lbl);
+    }
+
+    const result = [wrapper];
+    if (opts.op) {
+      const opEl = document.createElement('div');
+      opEl.className = 'frac-op-symbol';
+      opEl.textContent = opts.op;
+      result.push(opEl);
+    }
+    return result;
+  }
+
+  function renderFractionLessonStep() {
+    const lesson = fractionLessons[currentLessonIdx];
+    if (!lesson) return;
+    const step = lesson.steps[currentStepIdx];
+
+    if (fracLessonOp) fracLessonOp.textContent = lesson.operation;
+    if (fracLessonTitle) fracLessonTitle.textContent = lesson.title;
+    if (fracStepTitle) fracStepTitle.textContent = step.title;
+    if (fracStepText) fracStepText.textContent = step.text;
+
+    if (fracStepIndicator) {
+      fracStepIndicator.innerHTML = '';
+      lesson.steps.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'frac-step-dot';
+        if (i < currentStepIdx) dot.classList.add('done');
+        if (i === currentStepIdx) dot.classList.add('active');
+        fracStepIndicator.appendChild(dot);
+      });
+    }
+
+    if (fracStepVisual) {
+      fracStepVisual.innerHTML = '';
+      step.circles.forEach(function(c) {
+        const elements = drawLessonCircle(c.denom, c.shaded, c);
+        elements.forEach(function(el) { fracStepVisual.appendChild(el); });
+      });
+    }
+
+    if (fracPrevStepBtn) fracPrevStepBtn.style.display = currentStepIdx > 0 ? 'inline-flex' : 'none';
+    if (fracNextStepBtn) fracNextStepBtn.style.display = currentStepIdx < lesson.steps.length - 1 ? 'inline-flex' : 'none';
+    if (fracPracticeBtn) fracPracticeBtn.style.display = (currentStepIdx === lesson.steps.length - 1) ? 'inline-flex' : 'none';
+
+    // Recompensa al completar el último paso de una lección nueva
+    if (step.reward && !completedFracLessons[lesson.id]) {
+      completedFracLessons[lesson.id] = true;
+      saveCompletedLessons();
+      petData.points += 5;
+      petData.xp += 5;
+      petData.happy = Math.min(100, petData.happy + 3);
+      updateHUD();
+      savePetData();
+      checkPetEvolution();
+      showToast("¡Aprendiste algo nuevo! +5 puntos y +5 XP 🌟");
+      if (typeof jumpAnimName !== 'undefined' && jumpAnimName) playAction(jumpAnimName, 2000);
+      if (typeof playSound === 'function') playSound('coin');
+      initFractionLessonSelector();
+      analytics.correct_answers = (analytics.correct_answers || 0) + 1;
+      analytics.games_played['aprender-frac'] = (analytics.games_played['aprender-frac'] || 0) + 1;
+      syncAnalytics();
+    }
+  }
+
+  if (fracPrevStepBtn) fracPrevStepBtn.addEventListener('click', function() {
+    if (currentStepIdx > 0) {
+      currentStepIdx--;
+      renderFractionLessonStep();
+      if (typeof playSound === 'function') playSound('pop');
+    }
+  });
+
+  if (fracNextStepBtn) fracNextStepBtn.addEventListener('click', function() {
+    const lesson = fractionLessons[currentLessonIdx];
+    if (currentStepIdx < lesson.steps.length - 1) {
+      currentStepIdx++;
+      renderFractionLessonStep();
+      if (typeof playSound === 'function') playSound('pop');
+    }
+  });
+
+  if (fracPracticeBtn) fracPracticeBtn.addEventListener('click', function() {
+    // Cambiar a la pestaña de Fracciones (quiz)
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    const fracTab = document.querySelector('.tab-btn[data-tab="fracciones"]');
+    if (fracTab) {
+      fracTab.classList.add('active');
+      document.querySelectorAll('.activity-panel').forEach(function(p) { p.classList.remove('active'); });
+      const fracPanel = document.getElementById('tab-fracciones');
+      if (fracPanel) fracPanel.classList.add('active');
+      analytics.games_played['fracciones'] = (analytics.games_played['fracciones'] || 0) + 1;
+      syncAnalytics();
+      showToast("¡Practica dividiendo el círculo!");
+    }
+  });
+
+  initFractionLessonSelector();
+  renderFractionLessonStep();
+  // ===== FIN DIDÁCTICA FRACCIONES =====
 
   // LÓGICA AR PURO
   const btnAR = document.getElementById('btnAR');
