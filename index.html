@@ -189,6 +189,31 @@
       0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
     }
+        /* --- APRENDER FRACCIONES (DIDÁCTICA VISUAL) --- */
+    .frac-lesson-btn { padding: 0.6rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; font-size: 0.8rem; font-weight: 500; color: var(--muted); transition: all 0.3s; white-space: nowrap; cursor: pointer; }
+    .frac-lesson-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .frac-lesson-btn:hover:not(.active) { border-color: var(--accent); color: var(--fg); }
+    .frac-step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg-alt); transition: all 0.3s; display: inline-block; }
+    .frac-step-dot.active { background: var(--accent); transform: scale(1.4); }
+    .frac-step-dot.done { background: var(--accent-2); }
+    .frac-lesson-svg { width: 140px; height: 140px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); margin: 0 auto; }
+    .frac-lesson-svg.large { width: 180px; height: 180px; }
+    .frac-lesson-slice { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; transition: fill 0.4s ease; }
+    .frac-lesson-slice.shaded { fill: var(--accent); }
+    .frac-lesson-slice.removing { fill: #ffcc00; opacity: 0.85; stroke: var(--fg); stroke-dasharray: 3,2; }
+    .frac-lesson-label { font-family: 'Fraunces', serif; font-size: 1.25rem; color: var(--fg); text-align: center; margin-top: 0.5rem; font-weight: 500; }
+    .frac-op-symbol { font-family: 'Fraunces', serif; font-size: 2.5rem; color: var(--muted); align-self: center; font-weight: 300; }
+    .frac-step-celebrate { animation: celebrate 0.6s ease; }
+    @keyframes celebrate { 0% { transform: scale(1); } 50% { transform: scale(1.15) rotate(5deg); } 100% { transform: scale(1); } }
+    .frac-step-warning { animation: pulse-warn 1.2s ease infinite; }
+    @keyframes pulse-warn { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 77, 31, 0.5)); } 50% { filter: drop-shadow(0 0 16px rgba(255, 77, 31, 0.9)); } }
+    .frac-step-highlight { animation: pulse-ok 1.2s ease infinite; }
+    @keyframes pulse-ok { 0%, 100% { filter: drop-shadow(0 0 8px rgba(42, 140, 74, 0.5)); } 50% { filter: drop-shadow(0 0 16px rgba(42, 140, 74, 0.9)); } }
+    .frac-step-card { background: rgba(255,255,255,0.4); border-radius: 16px; padding: 1.5rem; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #fracPracticeBtn { background: var(--accent-2) !important; }
+    #fracPracticeBtn::before { background: var(--accent-2) !important; transform: translateY(101%) !important; }
+    #fracPracticeBtn:hover::before { background: #1f6b39 !important; transform: translateY(0) !important; }
+
         /* --- MODO NOCTURNO --- */
     body.dark-mode {
       --bg: #1a1814; --bg-alt: #242424; --fg: #f1ebe1; --muted: #8a7e6e;
@@ -325,6 +350,7 @@
           <button class="tab-btn" data-tab="grupos">Agrupa y Reparte</button>
           <button class="tab-btn" data-tab="multiplos">Escala Múltiplos</button>
           <button class="tab-btn" data-tab="fracciones">Fracciones</button>
+          <button class="tab-btn" data-tab="aprender-frac">Aprender Fracciones</button>
           <button class="tab-btn" data-tab="gamex">Encuesta GAMEX</button>
         </div>
 
@@ -484,6 +510,44 @@
 
             <button id="checkFracBtn" class="btn-primary interactive"><span>Comprobar</span></button>
             <button id="resetFracBtn" class="btn-primary interactive mt-4" style="background: var(--muted);"><span>Saltar ejercicio</span></button>
+          </div>
+        </div>
+
+        <!-- Panel: Aprender Fracciones (Didáctica visual paso a paso) -->
+        <div id="tab-aprender-frac" class="activity-panel">
+          <div class="math-zone">
+            <div class="flex flex-col items-center mb-8 text-center">
+              <span class="font-display italic font-light text-xl mb-2 block" style="color: var(--accent);">Didáctica Visual</span>
+              <h2 class="font-display font-light tracking-tight" style="font-size: clamp(2rem, 4vw, 3rem);">Aprende Fracciones Paso a Paso</h2>
+              <p class="mt-4 max-w-2xl" style="color: var(--muted);">Mira cómo se resuelven las operaciones con fracciones. Toca "Siguiente" para avanzar por cada paso. 🍕</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-6" id="fracLessonSelector"></div>
+
+            <div class="text-center mb-4">
+              <div class="font-display text-3xl md:text-4xl" id="fracLessonOp">1/4 + 2/4 = ?</div>
+              <div class="text-sm uppercase tracking-widest mt-1" style="color: var(--muted);" id="fracLessonTitle">Suma con mismo denominador</div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 mb-4" id="fracStepIndicator"></div>
+
+            <div class="frac-step-card mb-6" id="fracStepContainer">
+              <h3 class="font-display text-xl mb-2 text-center" id="fracStepTitle"></h3>
+              <p class="text-center mb-4 text-base md:text-lg" style="color: var(--fg);" id="fracStepText"></p>
+              <div class="flex flex-wrap items-center justify-center gap-4" id="fracStepVisual"></div>
+            </div>
+
+            <div class="flex justify-center gap-4 flex-wrap">
+              <button id="fracPrevStepBtn" class="btn-primary interactive" style="background: var(--muted);">
+                <span>← Anterior</span>
+              </button>
+              <button id="fracNextStepBtn" class="btn-primary interactive">
+                <span>Siguiente →</span>
+              </button>
+              <button id="fracPracticeBtn" class="btn-primary interactive" style="background: var(--accent-2); display: none;">
+                <span>¡Practicar!</span><span class="arrow">→</span>
+              </button>
+            </div>
           </div>
         </div>
 
