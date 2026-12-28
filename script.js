@@ -353,7 +353,7 @@ try {
     if (!aiInput || !aiMessages) return; const userText = aiInput.value.trim(); if (!userText) return;
     const userMsgEl = document.createElement('div'); userMsgEl.className = 'ai-msg user'; userMsgEl.textContent = userText; aiMessages.appendChild(userMsgEl); aiInput.value = ''; aiMessages.scrollTop = aiMessages.scrollHeight;
     const typingEl = document.createElement('div'); typingEl.className = 'ai-msg bot typing-indicator'; typingEl.textContent = "Escribiendo..."; aiMessages.appendChild(typingEl); aiMessages.scrollTop = aiMessages.scrollHeight;
-    try { const systemPrompt = "Eres un profesor de matemáticas amigable para niños de 5 a 7 años. Explicas sumas, restas, multiplicaciones, divisiones y figuras geométricas de forma muy sencilla, usando ejemplos visuales y muchos emojis. Tus respuestas deben ser cortas y motivadoras."; const response = await puter.ai.chat(userText, { systemPrompt: systemPrompt }); typingEl.remove(); const botMsgEl = document.createElement('div'); botMsgEl.className = 'ai-msg bot'; botMsgEl.textContent = response.message.content || response; aiMessages.appendChild(botMsgEl); aiMessages.scrollTop = aiMessages.scrollHeight; } 
+    try { const systemPrompt = "Eres un profesor de matemáticas amigable para niños de 5 a 12 años. Explicas sumas, restas, multiplicaciones, divisiones, fracciones, figuras geométricas, porcentajes, dinero en pesos mexicanos (monedas y billetes) y medidas (longitud cm/m/km, peso g/kg y capacidad ml/L) de forma muy sencilla, usando ejemplos visuales y muchos emojis. Tus respuestas deben ser cortas y motivadoras."; const response = await puter.ai.chat(userText, { systemPrompt: systemPrompt }); typingEl.remove(); const botMsgEl = document.createElement('div'); botMsgEl.className = 'ai-msg bot'; botMsgEl.textContent = response.message.content || response; aiMessages.appendChild(botMsgEl); aiMessages.scrollTop = aiMessages.scrollHeight; } 
     catch (error) { typingEl.remove(); const errorMsgEl = document.createElement('div'); errorMsgEl.className = 'ai-msg bot'; errorMsgEl.textContent = "¡Ups! Se me desconectó el cerebro por un segundo. Intenta preguntarme de nuevo. 🤖"; aiMessages.appendChild(errorMsgEl); }
     analytics.ai_questions.push(userText); syncAnalytics();
   }
@@ -2336,5 +2336,806 @@ try {
       }
     });
   }
+
+  /* ============================================================
+     MÓDULO NUEVO: PORCENTAJES, DINERO (MXN) Y MEDIDAS
+     Se inserta dentro del try principal: usa petData, updateHUD,
+     savePetData, checkPetEvolution, playAction, playSound,
+     showToast, analytics y syncAnalytics del script original.
+     ============================================================ */
+  (function topicsModule() {
+
+    const $id = (id) => document.getElementById(id);
+    const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+    function reward(msg) {
+      petData.points += 10; petData.xp += 10;
+      petData.happy = Math.min(100, petData.happy + 5);
+      petData.health = Math.min(100, petData.health + 5);
+      updateHUD(); savePetData(); checkPetEvolution();
+      if (typeof playAction === 'function' && jumpAnimName) playAction(jumpAnimName, 2000);
+      analytics.correct_answers++; syncAnalytics();
+      showToast(msg || '¡Excelente! +10 puntos y +10 XP.');
+    }
+    function wrongAnswer() {
+      analytics.wrong_answers++; syncAnalytics();
+      if (typeof playAction === 'function' && hitAnimName) playAction(hitAnimName, 1500);
+      playSound('fail');
+    }
+    function parseNum(s) {
+      if (s === null || s === undefined) return null;
+      const v = parseFloat(String(s).trim().replace(',', '.'));
+      return isNaN(v) ? null : v;
+    }
+    function fmtNum(n) { return String(Math.round(n * 100) / 100); }
+    function setFeedback(el, ok, text) { if (!el) return; el.className = 'geo-feedback ' + (ok ? 'ok' : 'err'); el.textContent = text; }
+    function clearFeedback(el) { if (!el) return; el.className = 'geo-feedback'; el.textContent = ''; }
+    function showExplain(el, html) { if (!el) return; el.innerHTML = html; el.style.display = 'block'; }
+    function hideExplain(el) { if (!el) return; el.style.display = 'none'; el.innerHTML = ''; }
+
+    /* ---------- Sub-pestañas genéricas ---------- */
+    function bindSubtabs(attr, prefix) {
+      const btns = document.querySelectorAll('[' + attr + ']');
+      btns.forEach(btn => btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const sub = btn.getAttribute(attr);
+        document.querySelectorAll('.topic-panel[data-topic="' + prefix + '"]').forEach(p => p.classList.remove('active'));
+        const target = $id(prefix + 'Panel' + sub.charAt(0).toUpperCase() + sub.slice(1));
+        if (target) target.classList.add('active');
+      }));
+    }
+    bindSubtabs('data-pct-sub', 'pct');
+    bindSubtabs('data-money-sub', 'money');
+    bindSubtabs('data-med-sub', 'med');
+
+    /* ============================================================
+       PORCENTAJES
+       ============================================================ */
+
+    /* --- Cuadrícula de 100 (demo interactiva) --- */
+    (function initPctDemo() {
+      const grid = $id('pctDemoGrid'); if (!grid) return;
+      const label = $id('pctDemoLabel');
+      const cells = [];
+      for (let i = 0; i < 100; i++) { const c = document.createElement('div'); c.className = 'pct-cell'; grid.appendChild(c); cells.push(c); }
+      let timers = [];
+      function paint(n) {
+        timers.forEach(clearTimeout); timers = [];
+        cells.forEach(c => c.classList.remove('on'));
+        for (let i = 0; i < n; i++) timers.push(setTimeout(() => cells[i].classList.add('on'), i * 12));
+        if (label) label.textContent = n + ' de 100 cuadros = ' + n + '%';
+      }
+      document.querySelectorAll('[data-pct-fill]').forEach(btn => btn.addEventListener('click', () => paint(parseInt(btn.dataset.pctFill, 10))));
+    })();
+
+    /* --- Pinta el % (de cantidad a porcentaje) --- */
+    (function initPctPinta() {
+      const grid = $id('pctPintaGrid'); if (!grid) return;
+      const input = $id('pctPintaInput'), qEl = $id('pctPintaQuestion'),
+            fb = $id('pctPintaFeedback'), ex = $id('pctPintaExplain'),
+            checkBtn = $id('pctPintaCheckBtn'), nextBtn = $id('pctPintaNextBtn');
+      const cells = [];
+      for (let i = 0; i < 100; i++) { const c = document.createElement('div'); c.className = 'pct-cell'; grid.appendChild(c); cells.push(c); }
+      let target = 0, answered = false;
+      function generate() {
+        answered = false;
+        target = rnd([5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 90]);
+        cells.forEach(c => c.classList.remove('on'));
+        for (let i = 0; i < target; i++) setTimeout(() => cells[i].classList.add('on'), 200 + i * 8);
+        qEl.textContent = 'Se pintaron ' + target + ' cuadros de 100. ¿Qué porcentaje representan?';
+        input.value = ''; input.classList.remove('correct', 'wrong');
+        clearFeedback(fb); hideExplain(ex);
+      }
+      function check() {
+        if (answered) return;
+        const v = parseNum(input.value);
+        if (v === null) { showToast('Escribe el porcentaje primero.'); return; }
+        if (Math.abs(v - target) < 0.01) {
+          answered = true;
+          input.classList.add('correct');
+          setFeedback(fb, true, '¡Correcto! ' + target + ' de 100 = ' + target + '%');
+          showExplain(ex, 'Cada cuadro vale 1%. <span class="step">' + target + ' cuadros × 1% = ' + target + '%</span>');
+          reward();
+        } else {
+          input.classList.add('wrong');
+          setTimeout(() => input.classList.remove('wrong'), 500);
+          setFeedback(fb, false, '¡Casi! Cuenta bien: cada cuadro vale 1%.');
+          wrongAnswer();
+        }
+      }
+      checkBtn.addEventListener('click', check);
+      nextBtn.addEventListener('click', generate);
+      input.addEventListener('keypress', (e) => { if (e.key === 'Enter') check(); });
+      generate();
+    })();
+
+    /* --- % de una cantidad (barra animada) --- */
+    (function initPctCantidad() {
+      const qEl = $id('pctCantidadQuestion'); if (!qEl) return;
+      const optsBox = $id('pctCantidadOptions'), fb = $id('pctCantidadFeedback'), ex = $id('pctCantidadExplain');
+      const bar = $id('pctCantidadBar'), countEl = $id('pctCantidadCount'), totalEl = $id('pctCantidadTotal');
+      let base = 0, pct = 0, answer = 0, answered = false;
+      function generate() {
+        answered = false;
+        do { base = rnd([20, 40, 60, 80, 100, 120, 150, 200, 300]); pct = rnd([10, 20, 25, 30, 50, 60, 75, 80]); } while ((base * pct) % 100 !== 0);
+        answer = base * pct / 100;
+        qEl.textContent = '¿Cuánto es ' + pct + '% de ' + base + '?';
+        totalEl.textContent = base;
+        countEl.textContent = '';
+        bar.style.width = '0%';
+        clearFeedback(fb); hideExplain(ex);
+        const options = [answer];
+        while (options.length < 4) {
+          const alt = answer + rnd([-20, -15, -10, -8, -5, 5, 8, 10, 15, 20]);
+          if (alt > 0 && !options.includes(alt)) options.push(alt);
+        }
+        options.sort(() => Math.random() - 0.5);
+        optsBox.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'math-option interactive';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => check(opt, btn));
+          optsBox.appendChild(btn);
+        });
+      }
+      function check(sel, btn) {
+        if (answered) return;
+        if (sel === answer) {
+          answered = true;
+          btn.classList.add('correct');
+          bar.style.width = pct + '%';
+          countEl.textContent = answer;
+          setFeedback(fb, true, '¡Correcto! ' + pct + '% de ' + base + ' = ' + fmtNum(answer));
+          showExplain(ex, '<span class="step">' + base + ' ÷ 100 = ' + fmtNum(base / 100) + ' (el 1%)</span> <span class="step">' + fmtNum(base / 100) + ' × ' + pct + ' = ' + fmtNum(answer) + '</span>');
+          reward();
+        } else {
+          btn.classList.add('wrong');
+          setFeedback(fb, false, '¡Casi! Recuerda: divide entre 100 y multiplica.');
+          wrongAnswer();
+        }
+      }
+      generate();
+    })();
+
+    /* --- Descuentos en tienda --- */
+    (function initPctDescuentos() {
+      const qEl = $id('pctDescQuestion'); if (!qEl) return;
+      const prodBox = $id('pctDescProduct'), optsBox = $id('pctDescOptions'),
+            fb = $id('pctDescFeedback'), ex = $id('pctDescExplain');
+      const PRODUCTS = [
+        { e: '⚽', n: 'Pelota' }, { e: '🧸', n: 'Osito' }, { e: '🚗', n: 'Carrito' },
+        { e: '🎨', n: 'Colores' }, { e: '📚', n: 'Libro' }, { e: '🧩', n: 'Rompecabezas' },
+        { e: '🪁', n: 'Cometa' }, { e: '🎸', n: 'Guitarra' }
+      ];
+      let price = 0, disc = 0, amount = 0, final = 0, answered = false;
+      function generate() {
+        answered = false;
+        const prod = rnd(PRODUCTS);
+        price = rnd([40, 60, 80, 100, 120, 140, 160, 180, 200]);
+        disc = rnd([10, 20, 25, 50]);
+        amount = price * disc / 100;
+        final = price - amount;
+        prodBox.innerHTML = '<span class="prod-emoji">' + prod.e + '</span><span class="prod-name">' + prod.n + '</span><br>' +
+          '<span class="price-tag strike">$' + price + '</span> <span class="discount-badge">-' + disc + '%</span>';
+        qEl.textContent = '¿Cuánto pagarás por el/la ' + prod.n + '?';
+        clearFeedback(fb); hideExplain(ex);
+        const options = [final];
+        const cands = [amount, price - disc, final + 10, final - 10, final + 20, price, Math.round(final / 2)];
+        cands.sort(() => Math.random() - 0.5);
+        for (const c of cands) { if (options.length >= 4) break; if (c > 0 && !options.includes(c)) options.push(c); }
+        while (options.length < 4) { const c = final + randInt(-15, 15); if (c > 0 && !options.includes(c)) options.push(c); }
+        options.sort(() => Math.random() - 0.5);
+        optsBox.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'math-option interactive';
+          btn.textContent = '$' + opt;
+          btn.addEventListener('click', () => check(opt, btn));
+          optsBox.appendChild(btn);
+        });
+      }
+      function check(sel, btn) {
+        if (answered) return;
+        if (sel === final) {
+          answered = true;
+          btn.classList.add('correct');
+          setFeedback(fb, true, '¡Correcto! Pagarás $' + final);
+          showExplain(ex, '<span class="step">$' + price + ' − ' + disc + '%</span> <span class="step">$' + price + ' − $' + fmtNum(amount) + ' = $' + final + '</span>');
+          reward();
+        } else {
+          btn.classList.add('wrong');
+          setFeedback(fb, false, '¡Casi! El descuento son $' + fmtNum(amount) + '.');
+          wrongAnswer();
+        }
+      }
+      generate();
+    })();
+
+    /* ============================================================
+       DINERO (pesos mexicanos)
+       ============================================================ */
+
+    const BILL_CLASS = { 20: 'b20', 50: 'b50', 100: 'b100', 200: 'b200', 500: 'b500', 1000: 'b1000' };
+    function coinEl(v, mini) {
+      const d = document.createElement('div');
+      d.className = 'coin ' + (v >= 5 ? 'v-gold' : 'v-silver') + (mini ? ' mini' : '');
+      d.textContent = '$' + v; d.dataset.value = v;
+      return d;
+    }
+    function billEl(v, mini) {
+      const d = document.createElement('div');
+      d.className = 'bill ' + (BILL_CLASS[v] || 'b100') + (mini ? ' mini' : '');
+      d.innerHTML = '<span class="bill-emoji">💵</span>$' + v;
+      d.dataset.value = v;
+      return d;
+    }
+    function moneyEl(v, mini) { return v <= 10 ? coinEl(v, mini) : billEl(v, mini); }
+
+    /* --- Conocer dinero (galería + reto de valor) --- */
+    (function initMoneyConocer() {
+      const gallery = $id('moneyGallery'); if (!gallery) return;
+      const info = $id('moneyInfoBox');
+      const DESC = {
+        1: '🪙 Moneda de $1 peso — plateada y la más pequeña. Con dos de ellas tienes $2.',
+        2: '🪙 Moneda de $2 pesos — plateada, un poco más grande que la de $1.',
+        5: '🪙 Moneda de $5 pesos — dorada con centro plateado.',
+        10: '🪙 Moneda de $10 pesos — dorada; la más grande de las monedas.',
+        20: '💵 Billete de $20 pesos — el billete más pequeño, de tono azul.',
+        50: '💵 Billete de $50 pesos — de tono violeta.',
+        100: '💵 Billete de $100 pesos — de tono rojo. ¡Se usa mucho!',
+        200: '💵 Billete de $200 pesos — de tono verde.',
+        500: '💵 Billete de $500 pesos — de tono café-dorado.',
+        1000: '💵 Billete de $1000 pesos — de tono morado; el de mayor valor.'
+      };
+      const ALL = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+      ALL.forEach(v => {
+        const m = moneyEl(v, false);
+        m.addEventListener('click', () => {
+          info.textContent = DESC[v] + ' Vale $' + v + ' pesos.';
+          playSound('pop');
+        });
+        gallery.appendChild(m);
+      });
+
+      const quizBtn = $id('moneyQuizBtn'), quizArea = $id('moneyQuizArea');
+      const quizMoney = $id('moneyQuizMoney'), quizOpts = $id('moneyQuizOptions'), quizFb = $id('moneyQuizFeedback');
+      let quizValue = 0, quizAnswered = false, quizTimer = null;
+      function genQuiz() {
+        quizAnswered = false;
+        quizValue = rnd([1, 2, 5, 10, 20, 50, 100, 200]);
+        quizMoney.innerHTML = '';
+        quizMoney.appendChild(moneyEl(quizValue, false));
+        const options = [quizValue];
+        const pool = [1, 2, 5, 10, 20, 50, 100, 200].filter(v => v !== quizValue);
+        while (options.length < 3) {
+          const c = rnd(pool);
+          if (!options.includes(c)) options.push(c);
+        }
+        options.sort(() => Math.random() - 0.5);
+        quizOpts.innerHTML = '';
+        clearFeedback(quizFb);
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'math-option interactive';
+          btn.textContent = '$' + opt;
+          btn.addEventListener('click', () => {
+            if (quizAnswered) return;
+            if (opt === quizValue) {
+              quizAnswered = true;
+              btn.classList.add('correct');
+              setFeedback(quizFb, true, '¡Correcto! Vale $' + quizValue);
+              reward();
+              clearTimeout(quizTimer);
+              quizTimer = setTimeout(genQuiz, 1800);
+            } else {
+              btn.classList.add('wrong');
+              setFeedback(quizFb, false, '¡Casi! Mira bien la cantidad.');
+              wrongAnswer();
+            }
+          });
+          quizOpts.appendChild(btn);
+        });
+      }
+      quizBtn.addEventListener('click', () => {
+        const visible = quizArea.style.display !== 'none';
+        quizArea.style.display = visible ? 'none' : 'block';
+        if (!visible) genQuiz();
+      });
+    })();
+
+    /* --- Armar cantidades exactas --- */
+    (function initArmar() {
+      const tray = $id('armarTray'), zone = $id('armarPayZone'); if (!tray || !zone) return;
+      const qEl = $id('armarQuestion'), counter = $id('armarCounter'), fb = $id('armarFeedback');
+      const resetBtn = $id('resetArmarBtn'), nextBtn = $id('nextArmarBtn');
+      const DENOMS = [1, 2, 5, 10, 20, 50, 100];
+      let target = 0, paid = 0, done = false;
+      function updateCounter() {
+        const missing = target - paid;
+        counter.innerHTML = 'Llevas: <b>$' + paid + '</b> de <b>$' + target + '</b>' +
+          (missing > 0 ? ' — te faltan <b>$' + missing + '</b>' : (missing < 0 ? ' — ¡te pasaste! quita una ficha' : ' — ¡exacto!'));
+      }
+      function addMoney(v) {
+        if (done) return;
+        paid += v;
+        const chip = moneyEl(v, true);
+        chip.classList.add('pay-chip');
+        chip.addEventListener('click', () => removeMoney(chip, v));
+        zone.appendChild(chip);
+        zone.classList.remove('over', 'done');
+        playSound('coin');
+        checkDone();
+      }
+      function removeMoney(chip, v) {
+        if (done) return;
+        chip.remove();
+        paid -= v;
+        zone.classList.remove('over');
+        updateCounter();
+      }
+      function checkDone() {
+        updateCounter();
+        if (paid === target) {
+          done = true;
+          zone.classList.add('done');
+          setFeedback(fb, true, '¡Exacto! Armaste $' + target + ' 🎉');
+          reward();
+        } else if (paid > target) {
+          zone.classList.add('over');
+          setTimeout(() => zone.classList.remove('over'), 600);
+          setFeedback(fb, false, 'Te pasaste por $' + (paid - target) + '. Toca una ficha para quitarla.');
+          wrongAnswer();
+        } else {
+          clearFeedback(fb);
+        }
+      }
+      function generate() {
+        done = false; paid = 0;
+        target = randInt(8, 95);
+        qEl.textContent = 'Arma la cantidad de $' + target;
+        zone.innerHTML = '';
+        zone.classList.remove('over', 'done');
+        updateCounter();
+        clearFeedback(fb);
+      }
+      function buildTray() {
+        tray.innerHTML = '';
+        DENOMS.forEach(v => {
+          const m = moneyEl(v, false);
+          m.addEventListener('click', () => addMoney(v));
+          tray.appendChild(m);
+        });
+      }
+      resetBtn.addEventListener('click', () => { paid = 0; done = false; zone.innerHTML = ''; zone.classList.remove('over', 'done'); updateCounter(); clearFeedback(fb); });
+      nextBtn.addEventListener('click', generate);
+      buildTray(); generate();
+    })();
+
+    /* --- Caja registradora (devolver cambio) --- */
+    (function initCaja() {
+      const tray = $id('cajaTray'), zone = $id('cajaChangeZone'); if (!tray || !zone) return;
+      const prodBox = $id('cajaProduct'), paysBox = $id('cajaPaysWith'), label = $id('cajaChangeLabel'), fb = $id('cajaFeedback');
+      const drawer = $id('cajaDrawer'), resetBtn = $id('resetCajaBtn'), nextBtn = $id('nextCajaBtn');
+      const PRODUCTS = [
+        { e: '🍫', n: 'Chocolates' }, { e: '🥤', n: 'Refresco' }, { e: '🍿', n: 'Palomitas' },
+        { e: '🧃', n: 'Jugo' }, { e: '🍪', n: 'Galletas' }, { e: '🍦', n: 'Helado' },
+        { e: '🎮', n: 'Videojuego' }, { e: '🎧', n: 'Audífonos' }
+      ];
+      let price = 0, bill = 0, change = 0, given = 0, done = false;
+      function updateLabel() {
+        const missing = change - given;
+        label.innerHTML = 'Cambio a devolver: <b>$' + change + '</b>' +
+          (missing > 0 ? ' — te faltan <b>$' + missing + '</b>' : (missing < 0 ? ' — ¡demasiado! quita una ficha' : ' — ¡exacto!'));
+      }
+      function giveChange(v) {
+        if (done) return;
+        given += v;
+        const chip = moneyEl(v, true);
+        chip.classList.add('pay-chip');
+        chip.addEventListener('click', () => { if (done) return; chip.remove(); given -= v; zone.classList.remove('over'); updateLabel(); });
+        zone.appendChild(chip);
+        zone.classList.remove('over', 'done');
+        playSound('coin');
+        checkDone();
+      }
+      function checkDone() {
+        updateLabel();
+        if (given === change) {
+          done = true;
+          zone.classList.add('done');
+          drawer.classList.add('open');
+          setFeedback(fb, true, '¡Cambio exacto! Devolviste $' + change + ' 🧾');
+          reward();
+        } else if (given > change) {
+          zone.classList.add('over');
+          setTimeout(() => zone.classList.remove('over'), 600);
+          setFeedback(fb, false, 'Te sobran $' + (given - change) + '. Toca una ficha para quitarla.');
+          wrongAnswer();
+        } else {
+          clearFeedback(fb);
+        }
+      }
+      function buildTray() {
+        tray.innerHTML = '';
+        const denoms = [1, 2, 5, 10, 20, 50];
+        if (change >= 100) denoms.push(100);
+        denoms.forEach(v => {
+          const m = moneyEl(v, false);
+          m.addEventListener('click', () => giveChange(v));
+          tray.appendChild(m);
+        });
+      }
+      function generate() {
+        done = false; given = 0;
+        const prod = rnd(PRODUCTS);
+        price = randInt(6, 85);
+        const bills = [20, 50, 100, 200].filter(b => b > price + 4);
+        bill = rnd(bills);
+        change = bill - price;
+        prodBox.innerHTML = '<span class="prod-emoji">' + prod.e + '</span><span class="prod-name">' + prod.n + '</span><br><span class="price-tag">$' + price + '</span>';
+        paysBox.innerHTML = '';
+        paysBox.appendChild(document.createTextNode('El cliente paga con:'));
+        const payBill = billEl(bill, false);
+        payBill.style.cursor = 'default';
+        paysBox.appendChild(payBill);
+        zone.innerHTML = '';
+        zone.classList.remove('over', 'done');
+        drawer.classList.remove('open');
+        updateLabel();
+        clearFeedback(fb);
+        buildTray();
+      }
+      resetBtn.addEventListener('click', () => { given = 0; done = false; zone.innerHTML = ''; zone.classList.remove('over', 'done'); drawer.classList.remove('open'); updateLabel(); clearFeedback(fb); });
+      nextBtn.addEventListener('click', generate);
+      generate();
+    })();
+
+    /* --- Ofertas (comparar precios con descuento) --- */
+    (function initOfertas() {
+      const cardsBox = $id('ofertaCards'); if (!cardsBox) return;
+      const prodBox = $id('ofertaProduct'), fb = $id('ofertaFeedback'), ex = $id('ofertaExplain'), nextBtn = $id('nextOfertaBtn');
+      const PRODUCTS = [
+        { e: '🎒', n: 'Mochila' }, { e: '⚽', n: 'Pelota' }, { e: '🚲', n: 'Bicicleta' },
+        { e: '🎲', n: 'Juego de mesa' }, { e: '🛹', n: 'Patín' }, { e: '🎨', n: 'Set de pinturas' }
+      ];
+      let answered = false, best = null;
+      function makeOffer(tag) {
+        const price = rnd([40, 60, 80, 100, 120, 160, 200]);
+        const disc = rnd([10, 20, 25, 50]);
+        return { tag, price, disc, amount: price * disc / 100, final: price - price * disc / 100 };
+      }
+      function generate() {
+        answered = false;
+        const prod = rnd(PRODUCTS);
+        let a = makeOffer('A'), b = makeOffer('B');
+        while (a.final === b.final) b = makeOffer('B');
+        best = a.final < b.final ? a : b;
+        prodBox.innerHTML = '<span class="prod-emoji">' + prod.e + '</span><span class="prod-name">' + prod.n + '</span>';
+        cardsBox.innerHTML = '';
+        [a, b].forEach(offer => {
+          const card = document.createElement('div');
+          card.className = 'offer-card interactive';
+          card.innerHTML = '<span class="store-name">🏪 Tienda ' + offer.tag + '</span><br>' +
+            '<span class="price-tag strike">$' + offer.price + '</span> <span class="discount-badge">-' + offer.disc + '%</span>' +
+            '<div class="offer-final">$' + offer.final + '</div>';
+          card.addEventListener('click', () => choose(offer, card, a, b));
+          cardsBox.appendChild(card);
+        });
+        clearFeedback(fb); hideExplain(ex);
+      }
+      function choose(offer, card, a, b) {
+        if (answered) return;
+        answered = true;
+        const cards = cardsBox.querySelectorAll('.offer-card');
+        cards.forEach(c => c.classList.add('revealed'));
+        if (offer === best) {
+          card.classList.add('correct');
+          setFeedback(fb, true, '¡Bien pensado! Conviene comprar en la Tienda ' + best.tag + ' por $' + best.final);
+          reward();
+        } else {
+          card.classList.add('wrong');
+          setFeedback(fb, false, 'Cuidado: la Tienda ' + best.tag + ' sale más barata ($' + best.final + ').');
+          wrongAnswer();
+        }
+        showExplain(ex,
+          'Tienda A: <span class="step">$' + a.price + ' − ' + a.disc + '% = $' + a.final + '</span><br>' +
+          'Tienda B: <span class="step">$' + b.price + ' − ' + b.disc + '% = $' + b.final + '</span>');
+      }
+      nextBtn.addEventListener('click', generate);
+      generate();
+    })();
+
+    /* ============================================================
+       MEDIDAS Y CONVERSIÓN DE UNIDADES
+       ============================================================ */
+
+    /* --- Motor genérico de ejercicios de conversión --- */
+    function makeConversionGame(cfg) {
+      const q = $id(cfg.questionEl), input = $id(cfg.inputEl),
+            checkBtn = $id(cfg.checkBtn), nextBtn = $id(cfg.nextBtn),
+            fb = $id(cfg.feedbackEl), ex = $id(cfg.explainEl);
+      if (!q || !input || !checkBtn || !nextBtn) return { refresh() {} };
+      let item = null, answered = false;
+      function next() {
+        item = cfg.gen();
+        answered = false;
+        q.textContent = item.text;
+        input.value = ''; input.classList.remove('correct', 'wrong'); input.disabled = false;
+        clearFeedback(fb); hideExplain(ex);
+        if (cfg.onGen) cfg.onGen(item);
+      }
+      function check() {
+        if (answered || !item) return;
+        const v = parseNum(input.value);
+        if (v === null) { showToast('Escribe tu respuesta primero.'); return; }
+        if (Math.abs(v - item.ans) < 0.011) {
+          answered = true;
+          input.classList.add('correct'); input.disabled = true;
+          setFeedback(fb, true, '¡Correcto! ' + (item.resultText || ('= ' + fmtNum(item.ans))));
+          showExplain(ex, item.explain || '');
+          reward();
+          if (cfg.onCorrect) cfg.onCorrect(item);
+        } else {
+          input.classList.add('wrong');
+          setTimeout(() => input.classList.remove('wrong'), 500);
+          setFeedback(fb, false, '¡Casi! Pista: ' + (item.hint || 'recuerda la equivalencia.'));
+          wrongAnswer();
+        }
+      }
+      checkBtn.addEventListener('click', check);
+      nextBtn.addEventListener('click', next);
+      input.addEventListener('keypress', (e) => { if (e.key === 'Enter') check(); });
+      next();
+      return { refresh: next };
+    }
+
+    /* --- Generadores de ejercicios --- */
+    const LON_OBJECTS = [{ e: '✏️', n: 'lápiz', a: 'El' }, { e: '🖍️', n: 'crayón', a: 'El' }, { e: '🥄', n: 'cuchara', a: 'La' }, { e: '🪥', n: 'cepillo', a: 'El' }];
+    const PESO_OBJECTS = [{ e: '🍎', n: 'manzana', a: 'La' }, { e: '🍌', n: 'plátano', a: 'El' }, { e: '🍉', n: 'sandía', a: 'La' }, { e: '📚', n: 'libro', a: 'El' }];
+    const M2CM_CTX = [{ e: '🚪', n: 'puerta', a: 'La' }, { e: '🛏️', n: 'cama', a: 'La' }, { e: '🪟', n: 'ventana', a: 'La' }];
+
+    function genLongitud() {
+      const type = rnd(['cm2m', 'cm2m', 'm2cm', 'm2km', 'km2m']);
+      if (type === 'cm2m') {
+        const obj = rnd(LON_OBJECTS);
+        const cm = rnd([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]);
+        return { type, cm, obj,
+          text: (obj.a || 'El') + ' ' + obj.n + ' mide ' + cm + ' cm. ¿Cuántos metros son?',
+          ans: cm / 100, unit: 'm',
+          resultText: cm + ' cm = ' + fmtNum(cm / 100) + ' m',
+          hint: '1 m = 100 cm',
+          explain: '<span class="step">' + cm + ' cm ÷ 100 = ' + fmtNum(cm / 100) + ' m</span>' };
+      }
+      if (type === 'm2cm') {
+        const m = rnd([0.5, 1, 1.5, 2, 2.5, 3]);
+        const ctx = rnd(M2CM_CTX);
+        return { type,
+          text: 'La ' + ctx.n + ' mide ' + fmtNum(m) + ' m. ¿Cuántos centímetros son?',
+          ans: m * 100, unit: 'cm',
+          resultText: fmtNum(m) + ' m = ' + fmtNum(m * 100) + ' cm',
+          hint: '1 m = 100 cm',
+          explain: '<span class="step">' + fmtNum(m) + ' m × 100 = ' + fmtNum(m * 100) + ' cm</span>' };
+      }
+      if (type === 'm2km') {
+        const m = rnd([500, 1000, 1500, 2000, 3000, 5000]);
+        return { type,
+          text: 'La pista mide ' + m + ' m. ¿Cuántos kilómetros son?',
+          ans: m / 1000, unit: 'km',
+          resultText: m + ' m = ' + fmtNum(m / 1000) + ' km',
+          hint: '1 km = 1000 m',
+          explain: '<span class="step">' + m + ' m ÷ 1000 = ' + fmtNum(m / 1000) + ' km</span>' };
+      }
+      const km = rnd([1, 2, 3, 5, 10]);
+      return { type: 'km2m',
+        text: 'De tu casa a la escuela hay ' + km + ' km. ¿Cuántos metros son?',
+        ans: km * 1000, unit: 'm',
+        resultText: km + ' km = ' + (km * 1000) + ' m',
+        hint: '1 km = 1000 m',
+        explain: '<span class="step">' + km + ' km × 1000 = ' + (km * 1000) + ' m</span>' };
+    }
+
+    function genPeso() {
+      const obj = rnd(PESO_OBJECTS);
+      const type = rnd(['g2kg', 'g2kg', 'kg2g']);
+      if (type === 'g2kg') {
+        const g = rnd([500, 750, 1000, 1500, 2000, 2500, 3000]);
+        return { type, g, obj,
+          text: (obj.a || 'La') + ' ' + obj.n + ' pesa ' + g + ' g. ¿Cuántos kilogramos son?',
+          ans: g / 1000, unit: 'kg',
+          resultText: g + ' g = ' + fmtNum(g / 1000) + ' kg',
+          hint: '1 kg = 1000 g',
+          explain: '<span class="step">' + g + ' g ÷ 1000 = ' + fmtNum(g / 1000) + ' kg</span>' };
+      }
+      const kg = rnd([0.5, 1, 1.5, 2, 2.5]);
+      return { type, kg, obj, g: kg * 1000,
+        text: (obj.a || 'La') + ' ' + obj.n + ' pesa ' + fmtNum(kg) + ' kg. ¿Cuántos gramos son?',
+        ans: kg * 1000, unit: 'g',
+        resultText: fmtNum(kg) + ' kg = ' + fmtNum(kg * 1000) + ' g',
+        hint: '1 kg = 1000 g',
+        explain: '<span class="step">' + fmtNum(kg) + ' kg × 1000 = ' + fmtNum(kg * 1000) + ' g</span>' };
+    }
+
+    function genCapacidad() {
+      const type = rnd(['ml2l', 'ml2l', 'l2ml']);
+      if (type === 'ml2l') {
+        const ml = rnd([250, 500, 750, 1000]);
+        return { type, ml,
+          text: 'La jarra tiene ' + ml + ' ml. ¿Cuántos litros son?',
+          ans: ml / 1000, unit: 'L',
+          resultText: ml + ' ml = ' + fmtNum(ml / 1000) + ' L',
+          hint: '1 L = 1000 ml',
+          explain: '<span class="step">' + ml + ' ml ÷ 1000 = ' + fmtNum(ml / 1000) + ' L</span>' };
+      }
+      const l = rnd([0.25, 0.5, 0.75, 1]);
+      return { type, ml: l * 1000,
+        text: 'La botella tiene ' + fmtNum(l) + ' L. ¿Cuántos mililitros son?',
+        ans: l * 1000, unit: 'ml',
+        resultText: fmtNum(l) + ' L = ' + fmtNum(l * 1000) + ' ml',
+        hint: '1 L = 1000 ml',
+        explain: '<span class="step">' + fmtNum(l) + ' L × 1000 = ' + fmtNum(l * 1000) + ' ml</span>' };
+    }
+
+    /* --- Longitud: regla animada --- */
+    (function initMedLongitud() {
+      const ticks = $id('medRulerTicks'); if (!ticks) return;
+      let html = '';
+      for (let cm = 0; cm <= 100; cm += 5) {
+        const x = cm * 3;
+        html += '<div class="ruler-tick' + (cm % 10 === 0 ? ' big' : '') + '" style="left:' + x + 'px"></div>';
+        if (cm % 10 === 0) html += '<div class="ruler-num" style="left:' + x + 'px">' + cm + '</div>';
+      }
+      ticks.innerHTML = html;
+
+      const bar = $id('medPencilBar'), lenLabel = $id('medPencilLen'),
+            fill = $id('medMeasureFill'), readout = $id('medRulerReadout'), measureBtn = $id('medMeasureBtn');
+      let pencilCm = 45, countTimer = null;
+      function setPencil(cm) {
+        pencilCm = cm;
+        bar.style.width = (cm * 3) + 'px';
+        lenLabel.textContent = cm + ' cm';
+        fill.style.width = '0%';
+        readout.textContent = 'Pulsa "Medir" con la regla';
+      }
+      function animateCount(target) {
+        clearInterval(countTimer);
+        let current = 0;
+        const step = Math.max(1, Math.round(target / 30));
+        countTimer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(countTimer);
+            readout.textContent = 'Mide ' + target + ' cm = ' + fmtNum(target / 100) + ' m';
+          } else {
+            readout.textContent = 'Midiendo... ' + current + ' cm';
+          }
+        }, 30);
+      }
+      measureBtn.addEventListener('click', () => {
+        fill.style.width = '0%';
+        readout.textContent = 'Midiendo... 0 cm';
+        setTimeout(() => {
+          fill.style.width = (pencilCm * 3) + 'px';
+          animateCount(pencilCm);
+          playSound('pop');
+        }, 100);
+      });
+
+      makeConversionGame({
+        questionEl: 'medLonQuestion', inputEl: 'medLonInput',
+        checkBtn: 'medLonCheckBtn', nextBtn: 'medLonNextBtn',
+        feedbackEl: 'medLonFeedback', explainEl: 'medLonExplain',
+        gen: genLongitud,
+        onGen: (item) => setPencil(item.type === 'cm2m' ? item.cm : rnd([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]))
+      });
+    })();
+
+    /* --- Peso: balanza animada --- */
+    (function initMedPeso() {
+      const beam = $id('balBeam'), objText = $id('balObject'),
+            weights = $id('balWeights'), readout = $id('balReadout'), weighBtn = $id('balWeighBtn');
+      if (!beam || !weighBtn) return;
+      let currentG = 500;
+      function setObject(item) {
+        currentG = item.type === 'g2kg' ? item.g : item.ans;
+        objText.textContent = item.obj ? item.obj.e : '🍎';
+        weights.innerHTML = '';
+        beam.style.transform = 'rotate(0deg)';
+        readout.textContent = 'Pulsa "Pesar" para usar la balanza';
+      }
+      function drawWeights(g) {
+        let html = '';
+        const chunks = [];
+        let rest = g;
+        while (rest >= 500) { chunks.push(500); rest -= 500; }
+        if (rest > 0) chunks.push(rest);
+        chunks.slice(0, 4).forEach((c, i) => {
+          const y = 86 - i * 9;
+          html += '<rect x="203" y="' + y + '" width="14" height="8" rx="2" fill="#3d3d3d" stroke="#111" stroke-width="1"/>';
+        });
+        html += '<text x="210" y="121" font-size="9" text-anchor="middle" fill="var(--fg)" font-weight="700">' + g + ' g</text>';
+        weights.innerHTML = html;
+      }
+      weighBtn.addEventListener('click', () => {
+        weights.innerHTML = '';
+        beam.style.transform = 'rotate(-7deg)';
+        readout.textContent = 'Pesando... el objeto baja el plato';
+        playSound('pop');
+        setTimeout(() => {
+          drawWeights(currentG);
+          beam.style.transform = 'rotate(0deg)';
+          readout.textContent = '⚖️ ¡Equilibrada! Pesa ' + currentG + ' g = ' + fmtNum(currentG / 1000) + ' kg';
+        }, 1000);
+      });
+
+      makeConversionGame({
+        questionEl: 'medPesoQuestion', inputEl: 'medPesoInput',
+        checkBtn: 'medPesoCheckBtn', nextBtn: 'medPesoNextBtn',
+        feedbackEl: 'medPesoFeedback', explainEl: 'medPesoExplain',
+        gen: genPeso,
+        onGen: setObject,
+        onCorrect: () => { if (weights && !weights.innerHTML) weighBtn.click(); }
+      });
+    })();
+
+    /* --- Capacidad: jarra animada --- */
+    (function initMedCapacidad() {
+      const liquid = $id('jarLiquid'), readout = $id('jarReadout'), fillBtn = $id('jarFillBtn');
+      if (!liquid || !fillBtn) return;
+      let targetMl = 500, countTimer = null;
+      function setTarget(item) {
+        targetMl = item.type === 'ml2l' ? item.ml : item.ans;
+        liquid.style.transform = 'scaleY(0)';
+        readout.textContent = 'Pulsa "Llenar" para ver el líquido';
+      }
+      function animateCount(target) {
+        clearInterval(countTimer);
+        let current = 0;
+        const step = Math.max(25, Math.round(target / 30));
+        countTimer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(countTimer);
+            readout.textContent = 'La jarra tiene ' + target + ' ml = ' + fmtNum(target / 1000) + ' L';
+          } else {
+            readout.textContent = 'Llenando... ' + current + ' ml';
+          }
+        }, 40);
+      }
+      fillBtn.addEventListener('click', () => {
+        liquid.style.transform = 'scaleY(0)';
+        readout.textContent = 'Llenando... 0 ml';
+        setTimeout(() => {
+          liquid.style.transform = 'scaleY(' + (targetMl / 1000) + ')';
+          animateCount(targetMl);
+          playSound('pop');
+        }, 100);
+      });
+
+      makeConversionGame({
+        questionEl: 'medCapQuestion', inputEl: 'medCapInput',
+        checkBtn: 'medCapCheckBtn', nextBtn: 'medCapNextBtn',
+        feedbackEl: 'medCapFeedback', explainEl: 'medCapExplain',
+        gen: genCapacidad,
+        onGen: setTarget
+      });
+    })();
+
+    /* --- Tabla y reto mixto --- */
+    (function initMedReto() {
+      if (!$id('medRetoQuestion')) return;
+      makeConversionGame({
+        questionEl: 'medRetoQuestion', inputEl: 'medRetoInput',
+        checkBtn: 'medRetoCheckBtn', nextBtn: 'medRetoNextBtn',
+        feedbackEl: 'medRetoFeedback', explainEl: 'medRetoExplain',
+        gen: () => rnd([genLongitud, genPeso, genCapacidad])()
+      });
+    })();
+
+  })();
 
 } catch (globalError) { console.error("Error global inicializando la app:", globalError); }

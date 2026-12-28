@@ -275,6 +275,96 @@
     .geo-label-bg { fill: var(--bg); stroke: var(--fg); stroke-width: 0.5; }
     .geo-dimension-line { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2,1.5; }
 
+    /* --- PORCENTAJES, DINERO Y MEDIDAS --- */
+    .topic-subtab { padding: 0.5rem 1.2rem; border-radius: 999px; border: 2px solid var(--border); background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.3s; }
+    .topic-subtab.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .topic-subtab:hover:not(.active) { border-color: var(--accent); color: var(--fg); }
+    .topic-panel { display: none; }
+    .topic-panel.active { display: block; animation: fadeIn 0.5s ease; }
+    .topic-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 1.5rem; }
+    .topic-header p { margin-top: 0.75rem; max-width: 42rem; }
+    .topic-exercise { background: rgba(255,255,255,0.4); border-radius: 16px; padding: 1.5rem; margin-top: 1.25rem; }
+    .topic-info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin: 0.5rem auto 1rem; max-width: 480px; text-align: center; font-size: 0.95rem; }
+    .chip-btn { padding: 0.6rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; font-size: 0.8rem; font-weight: 500; color: var(--muted); transition: all 0.3s; white-space: nowrap; cursor: pointer; }
+    .chip-btn:hover { border-color: var(--accent); color: var(--fg); }
+    .chip-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .chip-btn.green { background: var(--accent-2); color: white; border-color: var(--accent-2); }
+    .topic-explain { background: rgba(42, 140, 74, 0.12); border: 2px dashed var(--accent-2); border-radius: 12px; padding: 0.9rem 1.2rem; margin: 0.75rem auto 0; max-width: 480px; text-align: center; font-size: 0.95rem; }
+    .topic-explain .step { display: inline-block; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.25rem 0.6rem; margin: 0.25rem 0.2rem; font-weight: 600; }
+
+    /* Cuadrícula de 100 para porcentajes */
+    .pct-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 240px; margin: 0 auto; }
+    .pct-cell { width: 100%; aspect-ratio: 1 / 1; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; transition: background 0.3s, transform 0.3s; }
+    .pct-cell.on { background: var(--accent); border-color: var(--accent); animation: popIn 0.35s ease; }
+    .pct-bar-bg { height: 36px; background: var(--bg); border: 2px solid var(--border); border-radius: 999px; overflow: hidden; position: relative; max-width: 420px; margin: 0 auto; }
+    .pct-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-2), #58c77a); transition: width 1.2s cubic-bezier(0.7,0,0.2,1); }
+    .pct-bar-total { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .pct-bar-count { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; font-weight: 700; color: var(--fg); }
+    .product-display { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; max-width: 380px; margin: 0 auto 1rem; text-align: center; }
+    .product-display .prod-emoji { font-size: 3rem; display: block; }
+    .product-display .prod-name { font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 500; }
+    .price-tag { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; color: var(--fg); }
+    .price-tag.strike { text-decoration: line-through; color: var(--muted); font-size: 1.1rem; }
+    .discount-badge { display: inline-block; background: var(--accent); color: white; font-weight: 700; font-size: 0.9rem; border-radius: 999px; padding: 0.25rem 0.8rem; margin-top: 0.35rem; }
+
+    /* Dinero: monedas y billetes */
+    .coin { width: 60px; height: 60px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; cursor: pointer; border: 3px solid; box-shadow: inset 0 -4px 6px rgba(0,0,0,0.25), 0 3px 6px rgba(0,0,0,0.2); transition: transform 0.15s; user-select: none; touch-action: manipulation; }
+    .coin:hover { transform: translateY(-3px) scale(1.05); }
+    .coin:active { transform: scale(0.92); }
+    .coin.v-silver { background: radial-gradient(circle at 35% 30%, #ececec, #a8a8a8); border-color: #8f8f8f; color: #1a1814; }
+    .coin.v-gold { background: radial-gradient(circle at 35% 30%, #ffe08a, #c9962b); border-color: #a87b1f; color: #1a1814; }
+    .bill { width: 128px; height: 62px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 1.2rem; cursor: pointer; color: white; position: relative; transition: transform 0.15s; box-shadow: 0 3px 8px rgba(0,0,0,0.25); border: 2px solid rgba(255,255,255,0.35); user-select: none; touch-action: manipulation; }
+    .bill:hover { transform: translateY(-4px); }
+    .bill:active { transform: scale(0.95); }
+    .bill .bill-emoji { font-size: 1.35rem; }
+    .bill.b20 { background: linear-gradient(135deg, #2f6f9e, #4a90c2); }
+    .bill.b50 { background: linear-gradient(135deg, #7d4b9e, #a06fd0); }
+    .bill.b100 { background: linear-gradient(135deg, #b04545, #d97676); }
+    .bill.b200 { background: linear-gradient(135deg, #2e7d4f, #55a97e); }
+    .bill.b500 { background: linear-gradient(135deg, #8a6d2f, #b8934a); }
+    .bill.b1000 { background: linear-gradient(135deg, #5b3a8e, #7a52b5); }
+    .coin.mini { width: 40px; height: 40px; font-size: 0.8rem; border-width: 2px; }
+    .bill.mini { width: 84px; height: 44px; font-size: 0.9rem; }
+    .bill.mini .bill-emoji { font-size: 0.95rem; }
+    .money-tray { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; padding: 1rem; background: var(--bg); border-radius: 16px; border: 1px solid var(--border); margin: 0 auto; max-width: 620px; }
+    .pay-zone { min-height: 86px; border: 2px dashed var(--muted); border-radius: 16px; padding: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; background: rgba(255,255,255,0.35); margin: 0 auto; max-width: 620px; }
+    .pay-zone.over { border-color: #ff4d4d; background: rgba(255, 77, 77, 0.1); animation: shake 0.4s; }
+    .pay-zone.done { border-color: var(--accent-2); border-style: solid; background: rgba(42, 140, 74, 0.12); }
+    .pay-chip { cursor: pointer; }
+    .pay-chip:hover { filter: brightness(1.1); }
+    .cashier-drawer { max-width: 620px; margin: 0.75rem auto 0; height: 54px; overflow: hidden; background: var(--fg); border-radius: 12px; position: relative; }
+    .cashier-drawer .drawer-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: var(--bg); font-size: 1.6rem; background: #3a342c; transform: translateY(102%); transition: transform 0.6s cubic-bezier(0.7,0,0.2,1); }
+    .cashier-drawer.open .drawer-inner { transform: translateY(0); }
+    .cashier-slot { max-width: 620px; margin: 0.75rem auto 0; height: 18px; border-radius: 999px; background: var(--fg); position: relative; }
+    .cashier-slot::after { content: ''; position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: 30%; height: 6px; border-radius: 99px; background: #000; opacity: 0.4; }
+    .offer-card { background: var(--bg); border: 3px solid var(--border); border-radius: 16px; padding: 1.25rem; text-align: center; cursor: pointer; transition: all 0.25s; flex: 1; min-width: 180px; }
+    .offer-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .offer-card.correct { border-color: var(--accent-2); background: rgba(42, 140, 74, 0.12); }
+    .offer-card.wrong { border-color: #ff4d4d; background: rgba(255, 77, 77, 0.1); }
+    .offer-card .store-name { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 600; }
+    .offer-card .offer-final { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-2); display: none; }
+    .offer-card.revealed .offer-final { display: block; }
+
+    /* Medidas: regla, balanza y jarra */
+    .measure-stage { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; max-width: 480px; margin: 0 auto; text-align: center; }
+    .measure-object { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; justify-content: center; }
+    .obj-emoji { font-size: 1.8rem; }
+    .obj-bar { height: 14px; border-radius: 999px; background: linear-gradient(90deg, #ff7044, var(--accent)); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .obj-len-label { font-size: 0.85rem; font-weight: 700; color: var(--fg); }
+    .ruler { position: relative; height: 46px; background: #f7dfa0; border: 2px solid var(--fg); border-radius: 6px; overflow: hidden; box-shadow: 0 3px 6px rgba(0,0,0,0.15); }
+    .ruler-ticks { position: absolute; inset: 0; }
+    .ruler-tick { position: absolute; top: 0; width: 1px; height: 10px; background: var(--fg); opacity: 0.7; }
+    .ruler-tick.big { height: 18px; width: 2px; }
+    .ruler-num { position: absolute; top: 24px; font-size: 9px; font-weight: 700; color: var(--fg); transform: translateX(-50%); }
+    .measure-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: rgba(255, 77, 31, 0.35); border-right: 3px solid var(--accent); transition: width 1s cubic-bezier(0.7,0,0.2,1); }
+    .measure-readout { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 700; margin-top: 0.75rem; min-height: 1.8rem; }
+    .balanza-svg { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+    .jar-svg { width: 150px; height: 180px; display: block; margin: 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); }
+    .conv-table { width: 100%; border-collapse: collapse; max-width: 520px; margin: 0 auto; }
+    .conv-table th, .conv-table td { border: 1px solid var(--border); padding: 0.6rem 0.9rem; text-align: center; font-size: 0.95rem; }
+    .conv-table th { background: var(--fg); color: var(--bg); font-family: 'Fraunces', serif; letter-spacing: 0.05em; }
+    .conv-table td .conv-ico { font-size: 1.2rem; }
+
         /* --- MODO NOCTURNO --- */
     body.dark-mode {
       --bg: #1a1814; --bg-alt: #242424; --fg: #f1ebe1; --muted: #8a7e6e;
@@ -413,6 +503,9 @@
           <button class="tab-btn" data-tab="fracciones">Fracciones</button>
           <button class="tab-btn" data-tab="aprender-frac">Aprender Fracciones</button>
           <button class="tab-btn" data-tab="geometria">Geometría</button>
+          <button class="tab-btn" data-tab="porcentajes">Porcentajes</button>
+          <button class="tab-btn" data-tab="dinero">Dinero</button>
+          <button class="tab-btn" data-tab="medidas">Medidas</button>
           <button class="tab-btn" data-tab="gamex">Encuesta GAMEX</button>
         </div>
 
@@ -695,6 +788,338 @@
           </div>
         </div>
 
+        <!-- Panel: Porcentajes -->
+        <div id="tab-porcentajes" class="activity-panel">
+          <div class="math-zone">
+            <div class="topic-header">
+              <span class="font-display italic font-light text-xl mb-2 block" style="color: var(--accent);">Por cada 100</span>
+              <h2 class="font-display font-light tracking-tight" style="font-size: clamp(2rem, 4vw, 3rem);">Porcentajes</h2>
+              <p class="mt-3 max-w-2xl" style="color: var(--muted);">El símbolo % significa "por cada 100". Pinta cuadrículas, calcula partes de una cantidad y descubre descuentos en la tienda.</p>
+            </div>
+
+            <div class="geo-subtabs">
+              <button class="topic-subtab interactive active" data-pct-sub="aprender">📚 Aprender</button>
+              <button class="topic-subtab interactive" data-pct-sub="pinta">🎨 Pinta el %</button>
+              <button class="topic-subtab interactive" data-pct-sub="cantidad">🔢 % de una cantidad</button>
+              <button class="topic-subtab interactive" data-pct-sub="descuentos">🛒 Descuentos</button>
+            </div>
+
+            <!-- Aprender: cuadrícula, regla de tres y fracciones amigas -->
+            <div id="pctPanelAprender" class="topic-panel active" data-topic="pct">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="learn-card">
+                  <div class="text-center mb-4"><span class="font-display text-2xl font-light" style="color: var(--accent);">La cuadrícula de 100</span></div>
+                  <p class="text-center text-sm mb-4" style="color: var(--muted);">100 cuadros = el total. Cada cuadro vale 1%. Pinta y mira el porcentaje:</p>
+                  <div class="pct-grid" id="pctDemoGrid"></div>
+                  <p class="text-center font-bold text-lg mt-4 mb-4" id="pctDemoLabel">0 de 100 cuadros = 0%</p>
+                  <div class="flex flex-wrap justify-center gap-2" id="pctDemoButtons">
+                    <button class="chip-btn interactive" data-pct-fill="10">10%</button>
+                    <button class="chip-btn interactive" data-pct-fill="25">25%</button>
+                    <button class="chip-btn interactive" data-pct-fill="50">50%</button>
+                    <button class="chip-btn interactive" data-pct-fill="75">75%</button>
+                    <button class="chip-btn interactive" data-pct-fill="100">100%</button>
+                    <button class="chip-btn interactive" data-pct-fill="0">Limpiar</button>
+                  </div>
+                </div>
+                <div class="learn-card">
+                  <div class="text-center mb-4"><span class="font-display text-2xl font-light" style="color: var(--accent-2);">Regla de tres</span></div>
+                  <p class="text-center text-sm mb-4" style="color: var(--muted);">Para calcular el 30% de 80:</p>
+                  <div class="flex flex-col items-center gap-3">
+                    <span class="font-display text-3xl font-light">30% de 80</span>
+                    <div class="topic-explain" style="max-width: 300px;">
+                      <span class="step">80 ÷ 100 = 0.8</span><br>
+                      <span class="step">0.8 × 30 = 24</span>
+                    </div>
+                    <span class="font-display text-2xl font-bold" style="color: var(--accent-2);">= 24</span>
+                  </div>
+                  <p class="text-center text-sm mt-4" style="color: var(--muted);">Primero sacas el 1% (÷100) y luego multiplicas por el porcentaje.</p>
+                </div>
+                <div class="learn-card">
+                  <div class="text-center mb-4"><span class="font-display text-2xl font-light" style="color: #0066cc;">Fracciones amigas</span></div>
+                  <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-3 justify-center"><span class="font-bold text-lg" style="min-width: 64px;">50%</span><div class="pct-bar-bg" style="max-width: 140px; flex: 1;"><div class="pct-bar-fill" style="width: 50%;"></div></div><span class="text-sm font-bold">= 1/2</span></div>
+                    <div class="flex items-center gap-3 justify-center"><span class="font-bold text-lg" style="min-width: 64px;">25%</span><div class="pct-bar-bg" style="max-width: 140px; flex: 1;"><div class="pct-bar-fill" style="width: 25%;"></div></div><span class="text-sm font-bold">= 1/4</span></div>
+                    <div class="flex items-center gap-3 justify-center"><span class="font-bold text-lg" style="min-width: 64px;">75%</span><div class="pct-bar-bg" style="max-width: 140px; flex: 1;"><div class="pct-bar-fill" style="width: 75%;"></div></div><span class="text-sm font-bold">= 3/4</span></div>
+                    <div class="flex items-center gap-3 justify-center"><span class="font-bold text-lg" style="min-width: 64px;">100%</span><div class="pct-bar-bg" style="max-width: 140px; flex: 1;"><div class="pct-bar-fill" style="width: 100%;"></div></div><span class="text-sm font-bold">= el total</span></div>
+                  </div>
+                  <p class="text-center text-sm mt-4" style="color: var(--muted);">Si algo cuesta $100, el 50% (la mitad) son $50.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pinta el %: de cantidad a porcentaje -->
+            <div id="pctPanelPinta" class="topic-panel" data-topic="pct">
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="pctPintaQuestion">Se pintaron 30 cuadros. ¿Qué porcentaje es?</div>
+                <div class="pct-grid" id="pctPintaGrid"></div>
+                <div class="geo-field mt-6" style="max-width: 200px; margin: 0 auto; align-items: center;">
+                  <label for="pctPintaInput">Escribe el porcentaje</label>
+                  <input type="number" id="pctPintaInput" class="geo-input" placeholder="? %" min="0" max="100">
+                </div>
+                <div class="geo-actions">
+                  <button id="pctPintaCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                  <button id="pctPintaNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="pctPintaFeedback"></div>
+                <div class="topic-explain" id="pctPintaExplain" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- % de una cantidad -->
+            <div id="pctPanelCantidad" class="topic-panel" data-topic="pct">
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="pctCantidadQuestion">¿Cuánto es 30% de 80?</div>
+                <div class="pct-bar-bg mb-2">
+                  <div class="pct-bar-fill" id="pctCantidadBar"></div>
+                  <span class="pct-bar-count" id="pctCantidadCount"></span>
+                  <span class="pct-bar-total" id="pctCantidadTotal">80</span>
+                </div>
+                <p class="text-center text-xs uppercase tracking-widest mb-4" style="color: var(--muted);">La barra verde muestra la parte que buscamos</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="pctCantidadOptions"></div>
+                <div class="geo-feedback" id="pctCantidadFeedback"></div>
+                <div class="topic-explain" id="pctCantidadExplain" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Descuentos en tienda -->
+            <div id="pctPanelDescuentos" class="topic-panel" data-topic="pct">
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="pctDescQuestion">¿Cuánto pagarás con el descuento?</div>
+                <div class="product-display" id="pctDescProduct"></div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="pctDescOptions"></div>
+                <div class="geo-feedback" id="pctDescFeedback"></div>
+                <div class="topic-explain" id="pctDescExplain" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Dinero (pesos mexicanos) -->
+        <div id="tab-dinero" class="activity-panel">
+          <div class="math-zone">
+            <div class="topic-header">
+              <span class="font-display italic font-light text-xl mb-2 block" style="color: var(--accent);">Pesos mexicanos</span>
+              <h2 class="font-display font-light tracking-tight" style="font-size: clamp(2rem, 4vw, 3rem);">Dinero y Efectivo</h2>
+              <p class="mt-3 max-w-2xl" style="color: var(--muted);">Conoce las monedas y billetes de México, arma cantidades exactas, paga en la caja registradora y descubre las mejores ofertas.</p>
+            </div>
+
+            <div class="geo-subtabs">
+              <button class="topic-subtab interactive active" data-money-sub="conocer">💵 Conocer dinero</button>
+              <button class="topic-subtab interactive" data-money-sub="armar">🧩 Armar cantidades</button>
+              <button class="topic-subtab interactive" data-money-sub="caja">🧾 Caja registradora</button>
+              <button class="topic-subtab interactive" data-money-sub="ofertas">🏷️ Ofertas</button>
+            </div>
+
+            <!-- Conocer dinero -->
+            <div id="moneyPanelConocer" class="topic-panel active" data-topic="money">
+              <p class="text-center text-sm mb-4" style="color: var(--muted);">Toca cada moneda o billete para conocerlo. En México usamos monedas de $1, $2, $5 y $10, y billetes desde $20.</p>
+              <div class="flex flex-wrap justify-center gap-3 mb-4" id="moneyGallery"></div>
+              <div class="topic-info-box" id="moneyInfoBox">👆 Toca una moneda o billete para ver su información.</div>
+              <div class="text-center">
+                <button id="moneyQuizBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>🎲 ¿Cuánto vale? Reto</span></button>
+              </div>
+              <div class="topic-exercise" id="moneyQuizArea" style="display: none;">
+                <div class="geo-question mb-4" id="moneyQuizQuestion">¿Cuánto vale?</div>
+                <div class="flex justify-center mb-4" id="moneyQuizMoney"></div>
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto" id="moneyQuizOptions"></div>
+                <div class="geo-feedback" id="moneyQuizFeedback"></div>
+              </div>
+            </div>
+
+            <!-- Armar cantidades -->
+            <div id="moneyPanelArmar" class="topic-panel" data-topic="money">
+              <div class="topic-exercise">
+                <div class="geo-question mb-2" id="armarQuestion">Arma la cantidad de $37</div>
+                <p class="text-center text-sm mb-4" id="armarCounter" style="color: var(--muted);">Llevas: <b>$0</b> de <b>$37</b></p>
+                <p class="text-center text-xs uppercase tracking-widest mb-2" style="color: var(--muted);">Tu dinero (toca una ficha para quitarla)</p>
+                <div class="pay-zone mb-4" id="armarPayZone"></div>
+                <p class="text-center text-xs uppercase tracking-widest mb-2" style="color: var(--muted);">Monedas y billetes (toca para agregar)</p>
+                <div class="money-tray" id="armarTray"></div>
+                <div class="geo-actions">
+                  <button id="resetArmarBtn" class="btn-primary interactive" style="background: var(--muted);"><span>Reiniciar</span></button>
+                  <button id="nextArmarBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="armarFeedback"></div>
+              </div>
+            </div>
+
+            <!-- Caja registradora -->
+            <div id="moneyPanelCaja" class="topic-panel" data-topic="money">
+              <div class="topic-exercise">
+                <div class="geo-question mb-2" id="cajaQuestion">Devuelve el cambio correcto</div>
+                <div class="product-display mb-4" id="cajaProduct"></div>
+                <div class="topic-info-box" id="cajaPaysWith">El cliente paga con: $100</div>
+                <p class="text-center text-sm mb-2" id="cajaChangeLabel" style="color: var(--muted);">Cambio a devolver: <b>$77</b> — te faltan <b>$77</b></p>
+                <p class="text-center text-xs uppercase tracking-widest mb-2" style="color: var(--muted);">Cambio entregado (toca una ficha para quitarla)</p>
+                <div class="pay-zone mb-4" id="cajaChangeZone"></div>
+                <div class="cashier-slot"></div>
+                <div class="cashier-drawer" id="cajaDrawer"><div class="drawer-inner"><span>💵</span><span>🪙</span><span>✅ ¡Cambio exacto!</span><span>🪙</span><span>💵</span></div></div>
+                <div class="money-tray" id="cajaTray"></div>
+                <div class="geo-actions">
+                  <button id="resetCajaBtn" class="btn-primary interactive" style="background: var(--muted);"><span>Reiniciar</span></button>
+                  <button id="nextCajaBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="cajaFeedback"></div>
+              </div>
+            </div>
+
+            <!-- Ofertas -->
+            <div id="moneyPanelOfertas" class="topic-panel" data-topic="money">
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="ofertaQuestion">¿En qué tienda conviene comprar?</div>
+                <div class="product-display mb-4" id="ofertaProduct"></div>
+                <div class="flex flex-wrap gap-4 justify-center" id="ofertaCards"></div>
+                <div class="geo-feedback" id="ofertaFeedback"></div>
+                <div class="topic-explain" id="ofertaExplain" style="display: none;"></div>
+                <div class="geo-actions">
+                  <button id="nextOfertaBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Medidas y conversión de unidades -->
+        <div id="tab-medidas" class="activity-panel">
+          <div class="math-zone">
+            <div class="topic-header">
+              <span class="font-display italic font-light text-xl mb-2 block" style="color: var(--accent);">Longitud, peso y capacidad</span>
+              <h2 class="font-display font-light tracking-tight" style="font-size: clamp(2rem, 4vw, 3rem);">Medidas</h2>
+              <p class="mt-3 max-w-2xl" style="color: var(--muted);">Mide con la regla, pesa con la balanza y llena la jarra para convertir unidades: cm/m/km, g/kg y ml/L.</p>
+            </div>
+
+            <div class="geo-subtabs">
+              <button class="topic-subtab interactive active" data-med-sub="longitud">📏 Longitud</button>
+              <button class="topic-subtab interactive" data-med-sub="peso">⚖️ Peso</button>
+              <button class="topic-subtab interactive" data-med-sub="capacidad">🧪 Capacidad</button>
+              <button class="topic-subtab interactive" data-med-sub="tabla">📋 Tabla y Reto</button>
+            </div>
+
+            <!-- Longitud -->
+            <div id="medPanelLongitud" class="topic-panel active" data-topic="med">
+              <div class="measure-stage mb-4">
+                <div class="measure-object" id="medLonObject"><span class="obj-emoji">✏️</span><div class="obj-bar" id="medPencilBar" style="width: 135px;"></div><span class="obj-len-label" id="medPencilLen">45 cm</span></div>
+                <div class="ruler"><div class="ruler-ticks" id="medRulerTicks"></div><div class="measure-fill" id="medMeasureFill"></div></div>
+                <div class="measure-readout" id="medRulerReadout">Pulsa "Medir" con la regla</div>
+                <button id="medMeasureBtn" class="btn-primary interactive" style="padding: 0.8rem 1.5rem;"><span>📏 Medir</span></button>
+              </div>
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="medLonQuestion">El lápiz mide 45 cm. ¿Cuántos metros son?</div>
+                <div class="geo-field" style="max-width: 220px; margin: 0 auto; align-items: center;">
+                  <label for="medLonInput">Escribe tu respuesta (mira la unidad de la pregunta)</label>
+                  <input type="text" id="medLonInput" class="geo-input" placeholder="? m, cm o km" inputmode="decimal">
+                </div>
+                <div class="geo-actions">
+                  <button id="medLonCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                  <button id="medLonNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="medLonFeedback"></div>
+                <div class="topic-explain" id="medLonExplain" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Peso -->
+            <div id="medPanelPeso" class="topic-panel" data-topic="med">
+              <div class="measure-stage mb-4">
+                <svg viewBox="0 0 260 150" class="balanza-svg">
+                  <rect x="90" y="128" width="80" height="10" rx="5" fill="#6b5540"/>
+                  <rect x="124" y="44" width="12" height="86" fill="#6b5540"/>
+                  <circle cx="130" cy="40" r="7" fill="var(--fg)"/>
+                  <g id="balBeam" style="transform-origin: 130px 40px; transition: transform 0.9s cubic-bezier(0.7,0,0.2,1);">
+                    <rect x="40" y="37" width="180" height="6" rx="3" fill="var(--fg)"/>
+                    <line x1="50" y1="43" x2="30" y2="96" stroke="#6b5540" stroke-width="2"/>
+                    <line x1="50" y1="43" x2="70" y2="96" stroke="#6b5540" stroke-width="2"/>
+                    <line x1="210" y1="43" x2="190" y2="96" stroke="#6b5540" stroke-width="2"/>
+                    <line x1="210" y1="43" x2="230" y2="96" stroke="#6b5540" stroke-width="2"/>
+                    <path d="M 18 96 Q 50 120 82 96 Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/>
+                    <path d="M 178 96 Q 210 120 242 96 Z" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/>
+                    <text id="balObject" x="50" y="93" font-size="24" text-anchor="middle">🍎</text>
+                    <g id="balWeights"></g>
+                  </g>
+                </svg>
+                <div class="measure-readout" id="balReadout">Pulsa "Pesar" para usar la balanza</div>
+                <button id="balWeighBtn" class="btn-primary interactive" style="padding: 0.8rem 1.5rem;"><span>⚖️ Pesar</span></button>
+              </div>
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="medPesoQuestion">La manzana pesa 500 g. ¿Cuántos kilogramos son?</div>
+                <div class="geo-field" style="max-width: 220px; margin: 0 auto; align-items: center;">
+                  <label for="medPesoInput">Escribe tu respuesta (mira la unidad de la pregunta)</label>
+                  <input type="text" id="medPesoInput" class="geo-input" placeholder="? kg o g" inputmode="decimal">
+                </div>
+                <div class="geo-actions">
+                  <button id="medPesoCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                  <button id="medPesoNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="medPesoFeedback"></div>
+                <div class="topic-explain" id="medPesoExplain" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Capacidad -->
+            <div id="medPanelCapacidad" class="topic-panel" data-topic="med">
+              <div class="measure-stage mb-4">
+                <svg viewBox="0 0 140 170" class="jar-svg">
+                  <defs>
+                    <linearGradient id="jarLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#5bc27e"/><stop offset="1" stop-color="#2a8c4a"/>
+                    </linearGradient>
+                    <clipPath id="jarClip"><path d="M30 42 L30 150 Q30 160 40 160 L100 160 Q110 160 110 150 L110 42 Z"/></clipPath>
+                  </defs>
+                  <rect id="jarLiquid" x="30" y="42" width="80" height="118" fill="url(#jarLiquidGrad)" clip-path="url(#jarClip)" style="transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 1.2s cubic-bezier(0.7,0,0.2,1);"/>
+                  <path d="M30 42 L30 150 Q30 160 40 160 L100 160 Q110 160 110 150 L110 42" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+                  <path d="M30 42 L28 26 Q28 22 32 22 L108 22 Q112 22 112 26 L110 42" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+                  <rect x="42" y="8" width="56" height="14" rx="6" fill="var(--accent)" stroke="var(--fg)" stroke-width="1.5"/>
+                  <g font-size="8" fill="var(--fg)" font-weight="600">
+                    <text x="114" y="160">0</text>
+                    <text x="114" y="124">250</text>
+                    <text x="114" y="86">500</text>
+                    <text x="114" y="48">750</text>
+                    <text x="84" y="18" font-size="7" fill="var(--muted)">ml</text>
+                  </g>
+                </svg>
+                <div class="measure-readout" id="jarReadout">Pulsa "Llenar" para ver el líquido</div>
+                <button id="jarFillBtn" class="btn-primary interactive" style="padding: 0.8rem 1.5rem;"><span>🫗 Llenar</span></button>
+              </div>
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="medCapQuestion">La jarra tiene 500 ml. ¿Cuántos litros son?</div>
+                <div class="geo-field" style="max-width: 220px; margin: 0 auto; align-items: center;">
+                  <label for="medCapInput">Escribe tu respuesta (mira la unidad de la pregunta)</label>
+                  <input type="text" id="medCapInput" class="geo-input" placeholder="? L o ml" inputmode="decimal">
+                </div>
+                <div class="geo-actions">
+                  <button id="medCapCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                  <button id="medCapNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="medCapFeedback"></div>
+                <div class="topic-explain" id="medCapExplain" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Tabla y Reto mixto -->
+            <div id="medPanelTabla" class="topic-panel" data-topic="med">
+              <table class="conv-table mb-4">
+                <tr><th>Medida</th><th>Equivalencia</th><th>Ejemplo</th></tr>
+                <tr><td>📏 Longitud</td><td>1 m = 100 cm<br>1 km = 1000 m</td><td><span class="conv-ico">✏️</span> Un lápiz: 18 cm = 0.18 m</td></tr>
+                <tr><td>⚖️ Peso</td><td>1 kg = 1000 g</td><td><span class="conv-ico">🍎</span> Una manzana: 250 g = 0.25 kg</td></tr>
+                <tr><td>🧪 Capacidad</td><td>1 L = 1000 ml</td><td><span class="conv-ico">🥛</span> Un vaso: 250 ml = 0.25 L</td></tr>
+              </table>
+              <div class="topic-exercise">
+                <div class="geo-question mb-4" id="medRetoQuestion">Reto mixto: ¿cuánto es?</div>
+                <div class="geo-field" style="max-width: 220px; margin: 0 auto; align-items: center;">
+                  <label for="medRetoInput">Escribe tu respuesta</label>
+                  <input type="text" id="medRetoInput" class="geo-input" placeholder="?" inputmode="decimal">
+                </div>
+                <div class="geo-actions">
+                  <button id="medRetoCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                  <button id="medRetoNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+                </div>
+                <div class="geo-feedback" id="medRetoFeedback"></div>
+                <div class="topic-explain" id="medRetoExplain" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Panel: Encuesta GAMEX -->
         <div id="tab-gamex" class="activity-panel">
           <div class="math-zone">
@@ -805,7 +1230,7 @@
     <div class="ai-header">
       <div>
         <h3 class="font-display text-xl">Profe IA</h3>
-        <p class="text-xs" style="color: var(--muted);">Pregúntame sobre sumas, restas, multiplicar o dividir</p>
+        <p class="text-xs" style="color: var(--muted);">Pregúntame sobre sumas, fracciones, geometría, porcentajes, dinero y medidas</p>
       </div>
       <button id="closeAiChat" class="text-2xl interactive" style="color: var(--bg);">×</button>
     </div>
