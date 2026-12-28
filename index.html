@@ -214,6 +214,67 @@
     #fracPracticeBtn::before { background: var(--accent-2) !important; transform: translateY(101%) !important; }
     #fracPracticeBtn:hover::before { background: #1f6b39 !important; transform: translateY(0) !important; }
 
+    /* --- GEOMETRÍA (ÁREAS, PERÍMETROS, VOLÚMENES) --- */
+    .geo-section-title { font-family: 'Fraunces', serif; font-size: 1.5rem; color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; letter-spacing: 0.02em; }
+    .geo-subtabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .geo-subtab { padding: 0.5rem 1.2rem; border-radius: 999px; border: 2px solid var(--border); background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.3s; }
+    .geo-subtab.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .geo-subtab:hover:not(.active) { border-color: var(--accent); color: var(--fg); }
+    .geo-panel { display: none; }
+    .geo-panel.active { display: block; animation: fadeIn 0.5s ease; }
+    .geo-diff-btn { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; font-size: 0.75rem; text-transform: uppercase; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.3s; }
+    .geo-diff-btn.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .geo-diff-btn:hover:not(.active) { border-color: var(--accent); }
+    .geo-exercise { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
+    @media (min-width: 768px) { .geo-exercise { grid-template-columns: 280px 1fr; } }
+    .geo-visual { background: var(--bg); border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; border: 1px solid var(--border); }
+    .geo-visual svg { width: 100%; max-width: 240px; height: auto; display: block; }
+    .geo-visual .geo-figure-name { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--fg); font-weight: 500; }
+    .geo-form { display: flex; flex-direction: column; gap: 1rem; }
+    .geo-question { font-family: 'Fraunces', serif; font-size: 1.4rem; color: var(--fg); text-align: center; }
+    .geo-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .geo-field label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .geo-field .geo-formula-hint { font-size: 0.85rem; color: var(--accent-2); font-style: italic; }
+    .geo-input { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; font-size: 1.2rem; font-family: 'Fraunces', serif; color: var(--fg); outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+    .geo-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 77, 31, 0.15); }
+    .geo-input.correct { border-color: var(--accent-2); background: rgba(42, 140, 74, 0.1); }
+    .geo-input.wrong { border-color: #ff4d4d; background: rgba(255, 77, 77, 0.1); animation: shake 0.4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .geo-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem; }
+    .geo-feedback { text-align: center; font-weight: 600; min-height: 1.5rem; font-size: 0.95rem; }
+    .geo-feedback.ok { color: var(--accent-2); }
+    .geo-feedback.err { color: #ff4d4d; }
+    .geo-progress { display: flex; justify-content: space-between; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 1rem; }
+    .geo-progress span b { color: var(--fg); }
+    .geo-shape-fill { fill: rgba(255, 77, 31, 0.18); stroke: var(--fg); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.4s; }
+    .geo-shape-fill.area-highlight { fill: rgba(255, 77, 31, 0.45); }
+    .geo-perim-line { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .geo-label-text { font-family: 'Space Grotesk', sans-serif; font-size: 9px; fill: var(--fg); font-weight: 600; }
+    .geo-label-bg { fill: var(--bg); stroke: var(--fg); stroke-width: 0.5; }
+    .geo-dimension-line { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2,1.5; }
+    .geo-arrow-head { fill: var(--muted); }
+
+    /* --- APRENDER GEOMETRÍA (LECCIONES) --- */
+    .geo-lesson-btn { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; font-size: 0.8rem; font-weight: 500; color: var(--muted); transition: all 0.3s; white-space: nowrap; cursor: pointer; }
+    .geo-lesson-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .geo-lesson-btn:hover:not(.active) { border-color: var(--accent); color: var(--fg); }
+    .geo-lesson-sub { padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; font-size: 0.75rem; font-weight: 600; color: var(--muted); transition: all 0.3s; cursor: pointer; }
+    .geo-lesson-sub.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .geo-lesson-sub:hover:not(.active) { border-color: var(--accent); color: var(--fg); }
+    .geo-lesson-svg { width: 180px; height: 180px; display: block; margin: 0 auto; }
+    .geo-lesson-svg .geo-shape-fill { fill: rgba(255, 77, 31, 0.15); stroke: var(--fg); stroke-width: 1.5; }
+    .geo-lesson-svg .geo-shape-fill.area-fill { fill: rgba(255, 77, 31, 0.5); animation: areaPulse 1.5s ease-in-out infinite; }
+    @keyframes areaPulse { 0%, 100% { fill: rgba(255, 77, 31, 0.35); } 50% { fill: rgba(255, 77, 31, 0.7); } }
+    .geo-lesson-svg .perim-trace { stroke: var(--accent); stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: tracePerim 2.5s ease-in-out infinite; }
+    @keyframes tracePerim { 0% { stroke-dashoffset: 600; } 60%, 100% { stroke-dashoffset: 0; } }
+    .geo-lesson-formula { font-family: 'Fraunces', serif; font-size: 1.4rem; color: var(--accent); background: var(--bg); padding: 0.6rem 1.2rem; border-radius: 12px; border: 2px solid var(--accent); margin-top: 0.5rem; display: inline-block; }
+    .geo-lesson-substitute { font-family: 'Fraunces', serif; font-size: 1.2rem; color: var(--fg); background: rgba(42, 140, 74, 0.15); padding: 0.6rem 1.2rem; border-radius: 12px; border: 2px solid var(--accent-2); margin-top: 0.5rem; display: inline-block; }
+    .geo-lesson-result { font-family: 'Fraunces', serif; font-size: 1.6rem; color: var(--accent-2); font-weight: 700; margin-top: 0.5rem; }
+    .geo-lesson-result.celebrate { animation: celebrate 0.6s ease; }
+    .geo-label-text { font-family: 'Space Grotesk', sans-serif; font-size: 9px; fill: var(--fg); font-weight: 600; }
+    .geo-label-bg { fill: var(--bg); stroke: var(--fg); stroke-width: 0.5; }
+    .geo-dimension-line { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2,1.5; }
+
         /* --- MODO NOCTURNO --- */
     body.dark-mode {
       --bg: #1a1814; --bg-alt: #242424; --fg: #f1ebe1; --muted: #8a7e6e;
@@ -351,6 +412,7 @@
           <button class="tab-btn" data-tab="multiplos">Escala Múltiplos</button>
           <button class="tab-btn" data-tab="fracciones">Fracciones</button>
           <button class="tab-btn" data-tab="aprender-frac">Aprender Fracciones</button>
+          <button class="tab-btn" data-tab="geometria">Geometría</button>
           <button class="tab-btn" data-tab="gamex">Encuesta GAMEX</button>
         </div>
 
@@ -547,6 +609,88 @@
               <button id="fracPracticeBtn" class="btn-primary interactive" style="background: var(--accent-2); display: none;">
                 <span>¡Practicar!</span><span class="arrow">→</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Geometría (Áreas, Perímetros y Volúmenes) -->
+        <div id="tab-geometria" class="activity-panel">
+          <div class="math-zone">
+            <div class="flex flex-col items-center mb-6 text-center">
+              <span class="font-display italic font-light text-xl mb-2 block" style="color: var(--accent);">Figuras y Cuerpos Geométricos</span>
+              <h2 class="font-display font-light tracking-tight" style="font-size: clamp(2rem, 4vw, 3rem);">Geometría</h2>
+              <p class="mt-3 max-w-2xl" style="color: var(--muted);">Escribe la fórmula y calcula el resultado. ¡Aprende jugando con tu mascota!</p>
+            </div>
+
+            <div class="geo-subtabs">
+              <button class="geo-subtab active" data-geo-sub="2d">📐 Áreas y Perímetros (2D)</button>
+              <button class="geo-subtab" data-geo-sub="3d">📦 Volúmenes (3D)</button>
+              <button class="geo-subtab" data-geo-sub="aprender">📚 Aprender Geometría</button>
+            </div>
+
+            <!-- Sub-panel 2D -->
+            <div id="geoPanel2d" class="geo-panel active">
+              <div class="flex justify-center gap-3 mb-4 flex-wrap">
+                <button class="geo-diff-btn interactive active" data-geo-diff="perimetro">Perímetro</button>
+                <button class="geo-diff-btn interactive" data-geo-diff="area">Área</button>
+                <button class="geo-diff-btn interactive" data-geo-diff="mixto">Mixto</button>
+              </div>
+              <div class="geo-progress">
+                <span>Racha: <b id="geo2dStreak">0</b></span>
+                <span>Correctas: <b id="geo2dCorrect">0</b></span>
+                <span>Intentos: <b id="geo2dTotal">0</b></span>
+              </div>
+              <div class="geo-exercise" id="geo2dExercise"></div>
+              <div class="geo-feedback" id="geo2dFeedback"></div>
+              <div class="geo-actions">
+                <button id="geo2dCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                <button id="geo2dNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+              </div>
+            </div>
+
+            <!-- Sub-panel 3D -->
+            <div id="geoPanel3d" class="geo-panel">
+              <div class="geo-progress">
+                <span>Racha: <b id="geo3dStreak">0</b></span>
+                <span>Correctas: <b id="geo3dCorrect">0</b></span>
+                <span>Intentos: <b id="geo3dTotal">0</b></span>
+              </div>
+              <div class="geo-exercise" id="geo3dExercise"></div>
+              <div class="geo-feedback" id="geo3dFeedback"></div>
+              <div class="geo-actions">
+                <button id="geo3dCheckBtn" class="btn-primary interactive"><span>Comprobar</span></button>
+                <button id="geo3dNextBtn" class="btn-primary interactive" style="background: var(--accent-2);"><span>Siguiente →</span></button>
+              </div>
+            </div>
+
+            <!-- Sub-panel Aprender Geometría (lecciones paso a paso) -->
+            <div id="geoPanelAprender" class="geo-panel">
+              <div class="text-center mb-4" style="color: var(--muted); font-size: 0.9rem;">
+                Mira cómo se calcula cada figura paso a paso. ¡Toca "Siguiente" para avanzar!
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 mb-4" id="geoLessonSelector"></div>
+              <div class="flex flex-wrap justify-center gap-2 mb-4" id="geoLessonSubtopics"></div>
+              <div class="text-center mb-3">
+                <div class="font-display text-3xl md:text-4xl" id="geoLessonOp"></div>
+                <div class="text-sm uppercase tracking-widest mt-1" style="color: var(--muted);" id="geoLessonTitle"></div>
+              </div>
+              <div class="flex items-center justify-center gap-2 mb-4" id="geoLessonStepIndicator"></div>
+              <div class="frac-step-card mb-4" style="min-height: 320px;">
+                <h3 class="font-display text-xl mb-2 text-center" id="geoLessonStepTitle"></h3>
+                <p class="text-center mb-4 text-base md:text-lg" style="color: var(--fg);" id="geoLessonStepText"></p>
+                <div class="flex flex-wrap items-center justify-center gap-4" id="geoLessonStepVisual"></div>
+              </div>
+              <div class="flex justify-center gap-4 flex-wrap">
+                <button id="geoLessonPrevBtn" class="btn-primary interactive" style="background: var(--muted);">
+                  <span>← Anterior</span>
+                </button>
+                <button id="geoLessonNextBtn" class="btn-primary interactive">
+                  <span>Siguiente →</span>
+                </button>
+                <button id="geoLessonPracticeBtn" class="btn-primary interactive" style="background: var(--accent-2); display: none;">
+                  <span>¡Practicar!</span><span class="arrow">→</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

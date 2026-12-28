@@ -817,6 +817,1414 @@ try {
   renderFractionLessonStep();
   // ===== FIN DIDÁCTICA FRACCIONES =====
 
+
+  // ============================================================
+  // GEOMETRÍA: ÁREAS, PERÍMETROS (2D) Y VOLÚMENES (3D)
+  // ============================================================
+  const PI_VALUE = 3.14;
+
+  // Definición de figuras 2D: nombre, claves de parámetros, fórmulas (texto y función), SVG generator
+  // Exponer a window para depuración / testing
+  window.geoFigures2D = [
+    {
+      id: 'circulo', name: 'Círculo', params: [{ key: 'r', label: 'radio (r)', min: 2, max: 9 }],
+      perimetro: { formulaDisplay: 'P = 2 × π × r', formulaAccept: ['2πr', '2pir', '2π×r', '2*pi*r', '2pir'.replace('i','i')], calc: (p) => 2 * PI_VALUE * p.r },
+      area:      { formulaDisplay: 'A = π × r²  (π × r × r)', formulaAccept: ['πr²','pir2','pir^2','pi*r*r','πr×r','π*r*r','pirr'], calc: (p) => PI_VALUE * p.r * p.r }
+    },
+    {
+      id: 'cuadrado', name: 'Cuadrado', params: [{ key: 'L', label: 'lado (L)', min: 2, max: 11 }],
+      perimetro: { formulaDisplay: 'P = 4 × L', formulaAccept: ['4l','4×l','4*l'], calc: (p) => 4 * p.L },
+      area:      { formulaDisplay: 'A = L²  (L × L)', formulaAccept: ['l²','l2','l^2','l*l','l×l'], calc: (p) => p.L * p.L }
+    },
+    {
+      id: 'triangulo', name: 'Triángulo', params: [
+        { key: 'b', label: 'base (b)', min: 2, max: 10 },
+        { key: 'h', label: 'altura (h)', min: 2, max: 10 },
+        { key: 'l1', label: 'lado 1', min: 2, max: 10 },
+        { key: 'l2', label: 'lado 2', min: 2, max: 10 }
+      ],
+      perimetro: { formulaDisplay: 'P = b + lado1 + lado2', formulaAccept: ['b+l1+l2','b+l1+l2'.replace('l1','l').replace('l2','l'),'l1+l2+b','b+l+l'], calc: (p) => p.b + p.l1 + p.l2 },
+      area:      { formulaDisplay: 'A = (b × h) ÷ 2', formulaAccept: ['(b*h)/2','b*h/2','bh/2','(b×h)÷2','(b*h)÷2','bxh/2'], calc: (p) => (p.b * p.h) / 2 }
+    },
+    {
+      id: 'rectangulo', name: 'Rectángulo', params: [
+        { key: 'b', label: 'base (b)', min: 2, max: 12 },
+        { key: 'h', label: 'altura (h)', min: 2, max: 9 }
+      ],
+      perimetro: { formulaDisplay: 'P = 2 × (b + h)', formulaAccept: ['2(b+h)','2*(b+h)','2×(b+h)','2b+2h'], calc: (p) => 2 * (p.b + p.h) },
+      area:      { formulaDisplay: 'A = b × h', formulaAccept: ['b*h','b×h','bh'], calc: (p) => p.b * p.h }
+    },
+    {
+      id: 'pentagono', name: 'Pentágono (5 lados)', params: [
+        { key: 'L', label: 'lado (L)', min: 2, max: 9 },
+        { key: 'a', label: 'apotema (a)', min: 2, max: 8 }
+      ],
+      perimetro: { formulaDisplay: 'P = 5 × L', formulaAccept: ['5l','5×l','5*l'], calc: (p) => 5 * p.L },
+      area:      { formulaDisplay: 'A = (P × a) ÷ 2', formulaAccept: ['(p*a)/2','p*a/2','pa/2','(5l*a)/2','(5la)/2'], calc: (p) => (5 * p.L * p.a) / 2 }
+    },
+    {
+      id: 'hexagono', name: 'Hexágono (6 lados)', params: [
+        { key: 'L', label: 'lado (L)', min: 2, max: 9 },
+        { key: 'a', label: 'apotema (a)', min: 2, max: 8 }
+      ],
+      perimetro: { formulaDisplay: 'P = 6 × L', formulaAccept: ['6l','6×l','6*l'], calc: (p) => 6 * p.L },
+      area:      { formulaDisplay: 'A = (P × a) ÷ 2', formulaAccept: ['(p*a)/2','p*a/2','pa/2','(6l*a)/2','(6la)/2'], calc: (p) => (6 * p.L * p.a) / 2 }
+    },
+    {
+      id: 'octagono', name: 'Octágono (8 lados)', params: [
+        { key: 'L', label: 'lado (L)', min: 2, max: 7 },
+        { key: 'a', label: 'apotema (a)', min: 2, max: 8 }
+      ],
+      perimetro: { formulaDisplay: 'P = 8 × L', formulaAccept: ['8l','8×l','8*l'], calc: (p) => 8 * p.L },
+      area:      { formulaDisplay: 'A = (P × a) ÷ 2', formulaAccept: ['(p*a)/2','p*a/2','pa/2','(8l*a)/2','(8la)/2'], calc: (p) => (8 * p.L * p.a) / 2 }
+    },
+    {
+      id: 'decagono', name: 'Decágono (10 lados)', params: [
+        { key: 'L', label: 'lado (L)', min: 2, max: 6 },
+        { key: 'a', label: 'apotema (a)', min: 2, max: 8 }
+      ],
+      perimetro: { formulaDisplay: 'P = 10 × L', formulaAccept: ['10l','10×l','10*l'], calc: (p) => 10 * p.L },
+      area:      { formulaDisplay: 'A = (P × a) ÷ 2', formulaAccept: ['(p*a)/2','p*a/2','pa/2','(10l*a)/2','(10la)/2'], calc: (p) => (10 * p.L * p.a) / 2 }
+    }
+  ];
+
+  // Definición de figuras 3D
+  window.geoFigures3D = [
+    {
+      id: 'cubo', name: 'Cubo', params: [{ key: 'L', label: 'lado (L)', min: 2, max: 9 }],
+      formulaDisplay: 'V = L³  (L × L × L)',
+      formulaAccept: ['l³','l3','l^3','l*l*l','l×l×l'],
+      calc: (p) => p.L * p.L * p.L
+    },
+    {
+      id: 'prisma-cuadrangular', name: 'Prisma Cuadrangular', params: [
+        { key: 'L', label: 'lado base (L)', min: 2, max: 9 },
+        { key: 'h', label: 'altura (h)', min: 2, max: 10 }
+      ],
+      formulaDisplay: 'V = L × L × h',
+      formulaAccept: ['l*l*h','l×l×h','llh','l²*h','l2*h'],
+      calc: (p) => p.L * p.L * p.h
+    },
+    {
+      id: 'prisma-triangular', name: 'Prisma Triangular', params: [
+        { key: 'b', label: 'base triángulo (b)', min: 2, max: 9 },
+        { key: 'h', label: 'altura triángulo (h)', min: 2, max: 9 },
+        { key: 'H', label: 'altura prisma (H)', min: 2, max: 10 }
+      ],
+      formulaDisplay: 'V = (b × h ÷ 2) × H',
+      formulaAccept: ['(b*h/2)*h','(b*h/2)*H','(bh/2)h','b*h/2*H','((b*h)/2)*h'],
+      calc: (p) => ((p.b * p.h) / 2) * p.H
+    },
+    {
+      id: 'piramide', name: 'Pirámide Cuadrada', params: [
+        { key: 'L', label: 'lado base (L)', min: 2, max: 9 },
+        { key: 'h', label: 'altura (h)', min: 2, max: 10 }
+      ],
+      formulaDisplay: 'V = (L × L × h) ÷ 3',
+      formulaAccept: ['(l*l*h)/3','l*l*h/3','llh/3','l²h/3','(l×l×h)÷3','l*l*h÷3'],
+      calc: (p) => (p.L * p.L * p.h) / 3
+    },
+    {
+      id: 'cilindro', name: 'Cilindro', params: [
+        { key: 'r', label: 'radio (r)', min: 2, max: 7 },
+        { key: 'h', label: 'altura (h)', min: 2, max: 10 }
+      ],
+      formulaDisplay: 'V = π × r² × h  (π × r × r × h)',
+      formulaAccept: ['πr²h','pir2h','pir^2h','pi*r*r*h','π*r*r*h','πr×r×h','pirrh','pi*r²*h'],
+      calc: (p) => PI_VALUE * p.r * p.r * p.h
+    },
+    {
+      id: 'esfera', name: 'Esfera', params: [{ key: 'r', label: 'radio (r)', min: 2, max: 6 }],
+      formulaDisplay: 'V = (4 × π × r³) ÷ 3',
+      formulaAccept: ['(4πr³)/3','4pir3/3','4pir^3/3','(4/3)πr³','4/3pir3','(4πr3)/3','4*pi*r^3/3','(4/3)*pi*r^3'],
+      calc: (p) => (4 * PI_VALUE * p.r * p.r * p.r) / 3
+    }
+  ];
+
+  // --- Generadores de SVG ---
+  function geoSvgEl(tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function geoLabel(svg, x, y, text) {
+    const bg = geoSvgEl('rect', { x: x - 14, y: y - 7, width: 28, height: 11, rx: 3, class: 'geo-label-bg' });
+    svg.appendChild(bg);
+    const t = geoSvgEl('text', { x: x, y: y + 2, class: 'geo-label-text', 'text-anchor': 'middle' });
+    t.textContent = text;
+    svg.appendChild(t);
+  }
+
+  function geoPolygonPoints(cx, cy, r, sides, rotation) {
+    rotation = rotation || -Math.PI / 2;
+    let pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = rotation + (i * 2 * Math.PI / sides);
+      pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+
+  function buildGeoSVG2D(figure, params, mode) {
+    const svg = geoSvgEl('svg', { viewBox: '0 0 120 120' });
+    const cx = 60, cy = 60;
+    let highlightClass = (mode === 'area') ? ' area-highlight' : '';
+
+    switch (figure.id) {
+      case 'circulo': {
+        const r = 32;
+        svg.appendChild(geoSvgEl('circle', { cx, cy, r, class: 'geo-shape-fill' + highlightClass }));
+        if (mode === 'perimetro') {
+          svg.appendChild(geoSvgEl('circle', { cx, cy, r, class: 'geo-perim-line' }));
+        }
+        // línea del radio
+        svg.appendChild(geoSvgEl('line', { x1: cx, y1: cy, x2: cx + r, y2: cy, class: 'geo-dimension-line' }));
+        geoLabel(svg, cx + r/2, cy - 4, 'r=' + params.r);
+        break;
+      }
+      case 'cuadrado': {
+        const L = 56;
+        const x0 = cx - L/2, y0 = cy - L/2;
+        svg.appendChild(geoSvgEl('rect', { x: x0, y: y0, width: L, height: L, class: 'geo-shape-fill' + highlightClass }));
+        if (mode === 'perimetro') {
+          svg.appendChild(geoSvgEl('rect', { x: x0, y: y0, width: L, height: L, class: 'geo-perim-line' }));
+        }
+        geoLabel(svg, cx, y0 + L + 8, 'L=' + params.L);
+        geoLabel(svg, x0 - 14, cy, 'L=' + params.L);
+        break;
+      }
+      case 'triangulo': {
+        // triángulo isósceles simple: base b, lados l1, l2 (escalamos a la viewBox)
+        const baseScale = 56 / params.b;
+        const hScale = 48 / params.h;
+        const bw = params.b * baseScale;
+        const hh = params.h * hScale;
+        const x0 = cx - bw/2, y0 = cy + hh/2;
+        const x1 = cx + bw/2, y1 = cy + hh/2;
+        const x2 = cx, y2 = cy - hh/2;
+        const pts = x0+','+y0+' '+x1+','+y1+' '+x2+','+y2;
+        svg.appendChild(geoSvgEl('polygon', { points: pts, class: 'geo-shape-fill' + highlightClass }));
+        if (mode === 'perimetro') {
+          svg.appendChild(geoSvgEl('polygon', { points: pts, class: 'geo-perim-line' }));
+        }
+        // línea de altura
+        svg.appendChild(geoSvgEl('line', { x1: cx, y1: cy + hh/2, x2: cx, y2: cy - hh/2, class: 'geo-dimension-line' }));
+        geoLabel(svg, cx, y0 + 10, 'b=' + params.b);
+        geoLabel(svg, cx + 16, cy, 'h=' + params.h);
+        geoLabel(svg, (x0+x2)/2 - 14, (y0+y2)/2, 'l=' + params.l1);
+        geoLabel(svg, (x1+x2)/2 + 8, (y1+y2)/2, 'l=' + params.l2);
+        break;
+      }
+      case 'rectangulo': {
+        const baseScale = 70 / params.b;
+        const hScale = 44 / params.h;
+        const bw = params.b * baseScale;
+        const hh = params.h * hScale;
+        const x0 = cx - bw/2, y0 = cy - hh/2;
+        svg.appendChild(geoSvgEl('rect', { x: x0, y: y0, width: bw, height: hh, class: 'geo-shape-fill' + highlightClass }));
+        if (mode === 'perimetro') {
+          svg.appendChild(geoSvgEl('rect', { x: x0, y: y0, width: bw, height: hh, class: 'geo-perim-line' }));
+        }
+        geoLabel(svg, cx, y0 + hh + 8, 'b=' + params.b);
+        geoLabel(svg, x0 - 14, cy, 'h=' + params.h);
+        break;
+      }
+      case 'pentagono': case 'hexagono': case 'octagono': case 'decagono': {
+        const sidesMap = { pentagono: 5, hexagono: 6, octagono: 8, decagono: 10 };
+        const sides = sidesMap[figure.id];
+        const r = 38;
+        const pts = geoPolygonPoints(cx, cy, r, sides);
+        svg.appendChild(geoSvgEl('polygon', { points: pts, class: 'geo-shape-fill' + highlightClass }));
+        if (mode === 'perimetro') {
+          svg.appendChild(geoSvgEl('polygon', { points: pts, class: 'geo-perim-line' }));
+        }
+        // etiqueta de un lado (entre el primer y segundo vértice)
+        const v = pts.split(' ');
+        const p1 = v[0].split(',').map(Number);
+        const p2 = v[1].split(',').map(Number);
+        geoLabel(svg, (p1[0]+p2[0])/2, (p1[1]+p2[1])/2 + 6, 'L=' + params.L);
+        // línea de apotema
+        svg.appendChild(geoSvgEl('line', { x1: cx, y1: cy, x2: cx, y2: cy + r * Math.cos(Math.PI/sides), class: 'geo-dimension-line' }));
+        geoLabel(svg, cx + 14, cy + r * 0.5, 'a=' + params.a);
+        break;
+      }
+    }
+    return svg;
+  }
+
+  function buildGeoSVG3D(figure, params) {
+    const svg = geoSvgEl('svg', { viewBox: '0 0 140 120' });
+    const cx = 70, cy = 60;
+
+    switch (figure.id) {
+      case 'cubo': {
+        const s = 38;
+        const dx = 18, dy = -14;
+        // cara frontal
+        svg.appendChild(geoSvgEl('rect', { x: cx - s/2, y: cy - s/2 + 6, width: s, height: s, class: 'geo-shape-fill' }));
+        // cara superior (paralelogramo)
+        svg.appendChild(geoSvgEl('polygon', {
+          points: (cx-s/2)+','+(cy-s/2+6)+' '+(cx-s/2+dx)+','+(cy-s/2+6+dy)+' '+(cx+s/2+dx)+','+(cy-s/2+6+dy)+' '+(cx+s/2)+','+(cy-s/2+6),
+          class: 'geo-shape-fill', opacity: '0.7'
+        }));
+        // cara lateral
+        svg.appendChild(geoSvgEl('polygon', {
+          points: (cx+s/2)+','+(cy-s/2+6)+' '+(cx+s/2+dx)+','+(cy-s/2+6+dy)+' '+(cx+s/2+dx)+','+(cy+s/2+6+dy)+' '+(cx+s/2)+','+(cy+s/2+6),
+          class: 'geo-shape-fill', opacity: '0.5'
+        }));
+        // aristas visibles
+        svg.appendChild(geoSvgEl('line', { x1: cx-s/2, y1: cy-s/2+6, x2: cx-s/2+dx, y2: cy-s/2+6+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: cx+s/2, y1: cy-s/2+6, x2: cx+s/2+dx, y2: cy-s/2+6+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: cx+s/2+dx, y1: cy-s/2+6+dy, x2: cx+s/2+dx, y2: cy+s/2+6+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        geoLabel(svg, cx, cy + s/2 + 16, 'L=' + params.L);
+        break;
+      }
+      case 'prisma-cuadrangular': {
+        const w = 44, h = 32;
+        const dx = 16, dy = -12;
+        svg.appendChild(geoSvgEl('rect', { x: cx - w/2, y: cy - h/2 + 4, width: w, height: h, class: 'geo-shape-fill' }));
+        svg.appendChild(geoSvgEl('polygon', {
+          points: (cx-w/2)+','+(cy-h/2+4)+' '+(cx-w/2+dx)+','+(cy-h/2+4+dy)+' '+(cx+w/2+dx)+','+(cy-h/2+4+dy)+' '+(cx+w/2)+','+(cy-h/2+4),
+          class: 'geo-shape-fill', opacity: '0.7'
+        }));
+        svg.appendChild(geoSvgEl('polygon', {
+          points: (cx+w/2)+','+(cy-h/2+4)+' '+(cx+w/2+dx)+','+(cy-h/2+4+dy)+' '+(cx+w/2+dx)+','+(cy+h/2+4+dy)+' '+(cx+w/2)+','+(cy+h/2+4),
+          class: 'geo-shape-fill', opacity: '0.5'
+        }));
+        svg.appendChild(geoSvgEl('line', { x1: cx+w/2, y1: cy-h/2+4, x2: cx+w/2+dx, y2: cy-h/2+4+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: cx+w/2+dx, y1: cy-h/2+4+dy, x2: cx+w/2+dx, y2: cy+h/2+4+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        geoLabel(svg, cx, cy + h/2 + 14, 'L=' + params.L);
+        geoLabel(svg, cx + w/2 + 12, cy + 2, 'h=' + params.h);
+        break;
+      }
+      case 'prisma-triangular': {
+        const bw = 50, hh = 28, H = 38;
+        const dx = 14, dy = -10;
+        const x0 = cx - bw/2, y0 = cy + hh/2;
+        const x1 = cx + bw/2, y1 = cy + hh/2;
+        const x2 = cx, y2 = cy - hh/2 + 4;
+        const pts = x0+','+y0+' '+x1+','+y1+' '+x2+','+y2;
+        // cara triangular frontal
+        svg.appendChild(geoSvgEl('polygon', { points: pts, class: 'geo-shape-fill' }));
+        // cara superior
+        svg.appendChild(geoSvgEl('polygon', {
+          points: x0+','+y0+' '+(x0+dx)+','+(y0+dy)+' '+(x2+dx)+','+(y2+dy)+' '+x2+','+y2,
+          class: 'geo-shape-fill', opacity: '0.6'
+        }));
+        // aristas traseras
+        svg.appendChild(geoSvgEl('line', { x1: x0, y1: y0, x2: x0+dx, y2: y0+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: x2, y1: y2, x2: x2+dx, y2: y2+dy, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: x0+dx, y1: y0+dy, x2: x2+dx, y2: y2+dy, class: 'geo-perim-line', 'stroke-width': 1, 'stroke-dasharray': '2,1.5' }));
+        geoLabel(svg, cx, y0 + 12, 'b=' + params.b);
+        geoLabel(svg, cx + 18, cy - 4, 'h=' + params.h);
+        geoLabel(svg, cx + bw/2 + 16, cy + 2, 'H=' + params.H);
+        break;
+      }
+      case 'piramide': {
+        const baseW = 50;
+        const x0 = cx - baseW/2, y0 = cy + 18;
+        const x1 = cx + baseW/2, y1 = cy + 18;
+        const apexX = cx, apexY = cy - 30;
+        const dx = 14, dy = -8;
+        // base frontal
+        svg.appendChild(geoSvgEl('polygon', { points: x0+','+y0+' '+x1+','+y1+' '+(x1+dx)+','+(y1+dy)+' '+(x0+dx)+','+(y0+dy), class: 'geo-shape-fill', opacity: '0.5' }));
+        // cara frontal (triángulo)
+        svg.appendChild(geoSvgEl('polygon', { points: x0+','+y0+' '+x1+','+y1+' '+apexX+','+apexY, class: 'geo-shape-fill' }));
+        // cara lateral
+        svg.appendChild(geoSvgEl('polygon', { points: x1+','+y1+' '+(x1+dx)+','+(y1+dy)+' '+apexX+','+apexY, class: 'geo-shape-fill', opacity: '0.7' }));
+        // arista trasera
+        svg.appendChild(geoSvgEl('line', { x1: x0+dx, y1: y0+dy, x2: apexX, y2: apexY, class: 'geo-perim-line', 'stroke-width': 1, 'stroke-dasharray': '2,1.5' }));
+        geoLabel(svg, cx, y0 + 12, 'L=' + params.L);
+        geoLabel(svg, cx + 16, cy - 6, 'h=' + params.h);
+        break;
+      }
+      case 'cilindro': {
+        const r = 24, h = 50;
+        const topY = cy - h/2, botY = cy + h/2;
+        // cuerpo
+        svg.appendChild(geoSvgEl('rect', { x: cx - r, y: topY, width: r*2, height: h, class: 'geo-shape-fill' }));
+        // tapa superior (elipse)
+        svg.appendChild(geoSvgEl('ellipse', { cx, cy: topY, rx: r, ry: 7, class: 'geo-shape-fill', opacity: '0.8' }));
+        // tapa inferior (semi-elipse)
+        svg.appendChild(geoSvgEl('path', {
+          d: 'M ' + (cx - r) + ' ' + botY + ' A ' + r + ' 7 0 0 0 ' + (cx + r) + ' ' + botY,
+          class: 'geo-perim-line', 'stroke-width': 1.5
+        }));
+        // líneas laterales
+        svg.appendChild(geoSvgEl('line', { x1: cx - r, y1: topY, x2: cx - r, y2: botY, class: 'geo-perim-line', 'stroke-width': 1 }));
+        svg.appendChild(geoSvgEl('line', { x1: cx + r, y1: topY, x2: cx + r, y2: botY, class: 'geo-perim-line', 'stroke-width': 1 }));
+        // radio
+        svg.appendChild(geoSvgEl('line', { x1: cx, y1: topY, x2: cx + r, y2: topY, class: 'geo-dimension-line' }));
+        geoLabel(svg, cx + r/2, topY - 4, 'r=' + params.r);
+        geoLabel(svg, cx + r + 12, cy, 'h=' + params.h);
+        break;
+      }
+      case 'esfera': {
+        const r = 40;
+        svg.appendChild(geoSvgEl('circle', { cx, cy, r, class: 'geo-shape-fill' }));
+        // ecuador
+        svg.appendChild(geoSvgEl('ellipse', { cx, cy, rx: r, ry: 10, class: 'geo-perim-line', 'stroke-width': 1, opacity: '0.6' }));
+        // meridiano
+        svg.appendChild(geoSvgEl('ellipse', { cx, cy, rx: 10, ry: r, class: 'geo-perim-line', 'stroke-width': 1, opacity: '0.6' }));
+        // radio
+        svg.appendChild(geoSvgEl('line', { x1: cx, y1: cy, x2: cx + r * 0.7, y2: cy - r * 0.7, class: 'geo-dimension-line' }));
+        geoLabel(svg, cx + r * 0.45, cy - r * 0.45, 'r=' + params.r);
+        break;
+      }
+    }
+    return svg;
+  }
+
+  // --- Generación de ejercicios 2D ---
+  let geo2dDifficulty = 'perimetro';
+  let geo2dCurrent = null;
+  let geo2dStreak = 0, geo2dCorrect = 0, geo2dTotal = 0;
+  let geo3dStreak = 0, geo3dCorrect = 0, geo3dTotal = 0;
+  let geo3dCurrent = null;
+  window.geo2dCurrent = null; window.geo3dCurrent = null;
+
+  function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  function generateParams(paramDefs) {
+    const p = {};
+    paramDefs.forEach(def => { p[def.key] = randInt(def.min, def.max); });
+    return p;
+  }
+
+  function normalizeFormula(s) {
+    if (!s) return '';
+    return s.toLowerCase().replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/²/g, '2').replace(/³/g, '3');
+  }
+
+  function generateGeo2DExercise() {
+    const figure = pickRandom(geoFigures2D);
+    const params = generateParams(figure.params);
+    let mode;
+    if (geo2dDifficulty === 'mixto') mode = Math.random() < 0.5 ? 'perimetro' : 'area';
+    else mode = geo2dDifficulty;
+    const formulaDef = figure[mode];
+    const correctValue = formulaDef.calc(params);
+    // Redondear a 2 decimales para círculo
+    const rounded = Math.round(correctValue * 100) / 100;
+    geo2dCurrent = { figure, params, mode, formulaDef, correctValue: rounded };
+    window.geo2dCurrent = geo2dCurrent;
+    renderGeo2DExercise();
+  }
+
+  function renderGeo2DExercise() {
+    const container = document.getElementById('geo2dExercise');
+    if (!container || !geo2dCurrent) return;
+    const { figure, params, mode, formulaDef } = geo2dCurrent;
+    const opLabel = mode === 'perimetro' ? 'Perímetro' : 'Área';
+    const unit = mode === 'perimetro' ? 'cm' : 'cm²';
+
+    container.innerHTML = '';
+    const visual = document.createElement('div');
+    visual.className = 'geo-visual';
+    const figName = document.createElement('div');
+    figName.className = 'geo-figure-name';
+    figName.textContent = figure.name;
+    visual.appendChild(figName);
+    visual.appendChild(buildGeoSVG2D(figure, params, mode));
+
+    const form = document.createElement('div');
+    form.className = 'geo-form';
+    const question = document.createElement('div');
+    question.className = 'geo-question';
+    question.textContent = 'Calcula el ' + opLabel.toLowerCase() + ' de este ' + figure.name.toLowerCase();
+    form.appendChild(question);
+
+    // Campo fórmula
+    const fField = document.createElement('div');
+    fField.className = 'geo-field';
+    const fLabel = document.createElement('label');
+    fLabel.textContent = '1. Escribe la fórmula';
+    fField.appendChild(fLabel);
+    const fHint = document.createElement('div');
+    fHint.className = 'geo-formula-hint';
+    fHint.textContent = 'Pista: ' + formulaDef.formulaDisplay;
+    fField.appendChild(fHint);
+    const fInput = document.createElement('input');
+    fInput.type = 'text';
+    fInput.className = 'geo-input interactive';
+    fInput.id = 'geo2dFormulaInput';
+    fInput.placeholder = 'ej: ' + formulaDef.formulaAccept[0];
+    fField.appendChild(fInput);
+    form.appendChild(fField);
+
+    // Campo valor
+    const vField = document.createElement('div');
+    vField.className = 'geo-field';
+    const vLabel = document.createElement('label');
+    vLabel.textContent = '2. Escribe el resultado (en ' + unit + ')';
+    vField.appendChild(vLabel);
+    const vInput = document.createElement('input');
+    vInput.type = 'number';
+    vInput.className = 'geo-input interactive';
+    vInput.id = 'geo2dValueInput';
+    vInput.placeholder = '?';
+    vField.appendChild(vInput);
+    form.appendChild(vField);
+
+    container.appendChild(visual);
+    container.appendChild(form);
+
+    const feedback = document.getElementById('geo2dFeedback');
+    if (feedback) { feedback.textContent = ''; feedback.className = 'geo-feedback'; }
+  }
+
+  function checkGeo2D() {
+    if (!geo2dCurrent) return;
+    const fInput = document.getElementById('geo2dFormulaInput');
+    const vInput = document.getElementById('geo2dValueInput');
+    const feedback = document.getElementById('geo2dFeedback');
+    if (!fInput || !vInput) return;
+
+    const userFormula = normalizeFormula(fInput.value);
+    const userValue = parseFloat(vInput.value);
+    const accepted = geo2dCurrent.formulaDef.formulaAccept.map(normalizeFormula);
+    const formulaOk = accepted.includes(userFormula);
+    const valueOk = !isNaN(userValue) && Math.abs(userValue - geo2dCurrent.correctValue) < 0.5;
+
+    geo2dTotal++;
+    if (formulaOk && valueOk) {
+      geo2dCorrect++;
+      geo2dStreak++;
+      fInput.classList.add('correct');
+      vInput.classList.add('correct');
+      feedback.textContent = '¡Correcto! ' + geo2dCurrent.formulaDef.formulaDisplay + ' = ' + geo2dCurrent.correctValue + ' cm' + (geo2dCurrent.mode === 'area' ? '²' : '');
+      feedback.className = 'geo-feedback ok';
+      petData.points += 10;
+      petData.xp += 10;
+      petData.happy = Math.min(100, petData.happy + 5);
+      petData.health = Math.min(100, petData.health + 5);
+      updateHUD(); savePetData(); checkPetEvolution();
+      showToast('¡Bien hecho! +10 pts y +10 XP');
+      if (typeof jumpAnimName !== 'undefined' && jumpAnimName) playAction(jumpAnimName, 2000);
+      if (typeof playSound === 'function') playSound('coin');
+      analytics.correct_answers++;
+      analytics.games_played['geometria-2d'] = (analytics.games_played['geometria-2d'] || 0) + 1;
+      syncAnalytics();
+      setTimeout(generateGeo2DExercise, 1800);
+    } else {
+      geo2dStreak = 0;
+      if (!formulaOk) fInput.classList.add('wrong');
+      if (!valueOk) vInput.classList.add('wrong');
+      let msg = '';
+      if (!formulaOk && !valueOk) msg = 'Revisa la fórmula y el cálculo.';
+      else if (!formulaOk) msg = 'La fórmula no es correcta. Pista: ' + geo2dCurrent.formulaDef.formulaDisplay;
+      else msg = 'Cálculo incorrecto. Vuelve a multiplicar/sumar.';
+      feedback.textContent = msg + ' (Respuesta: ' + geo2dCurrent.correctValue + ')';
+      feedback.className = 'geo-feedback err';
+      if (typeof hitAnimName !== 'undefined' && hitAnimName) playAction(hitAnimName, 1500);
+      if (typeof playSound === 'function') playSound('fail');
+      analytics.wrong_answers++;
+      syncAnalytics();
+      setTimeout(() => { fInput.classList.remove('wrong'); vInput.classList.remove('wrong'); }, 600);
+    }
+    updateGeo2DStats();
+  }
+
+  function updateGeo2DStats() {
+    const s = document.getElementById('geo2dStreak');
+    const c = document.getElementById('geo2dCorrect');
+    const t = document.getElementById('geo2dTotal');
+    if (s) s.textContent = geo2dStreak;
+    if (c) c.textContent = geo2dCorrect;
+    if (t) t.textContent = geo2dTotal;
+  }
+
+  // --- Generación de ejercicios 3D ---
+  function generateGeo3DExercise() {
+    const figure = pickRandom(geoFigures3D);
+    const params = generateParams(figure.params);
+    const correctValue = figure.calc(params);
+    const rounded = Math.round(correctValue * 100) / 100;
+    geo3dCurrent = { figure, params, correctValue: rounded };
+    window.geo3dCurrent = geo3dCurrent;
+    renderGeo3DExercise();
+  }
+
+  function renderGeo3DExercise() {
+    const container = document.getElementById('geo3dExercise');
+    if (!container || !geo3dCurrent) return;
+    const { figure, params } = geo3dCurrent;
+
+    container.innerHTML = '';
+    const visual = document.createElement('div');
+    visual.className = 'geo-visual';
+    const figName = document.createElement('div');
+    figName.className = 'geo-figure-name';
+    figName.textContent = figure.name;
+    visual.appendChild(figName);
+    visual.appendChild(buildGeoSVG3D(figure, params));
+
+    const form = document.createElement('div');
+    form.className = 'geo-form';
+    const question = document.createElement('div');
+    question.className = 'geo-question';
+    question.textContent = 'Calcula el volumen del ' + figure.name.toLowerCase();
+    form.appendChild(question);
+
+    const fField = document.createElement('div');
+    fField.className = 'geo-field';
+    const fLabel = document.createElement('label');
+    fLabel.textContent = '1. Escribe la fórmula';
+    fField.appendChild(fLabel);
+    const fHint = document.createElement('div');
+    fHint.className = 'geo-formula-hint';
+    fHint.textContent = 'Pista: ' + figure.formulaDisplay;
+    fField.appendChild(fHint);
+    const fInput = document.createElement('input');
+    fInput.type = 'text';
+    fInput.className = 'geo-input interactive';
+    fInput.id = 'geo3dFormulaInput';
+    fInput.placeholder = 'ej: ' + figure.formulaAccept[0];
+    fField.appendChild(fInput);
+    form.appendChild(fField);
+
+    const vField = document.createElement('div');
+    vField.className = 'geo-field';
+    const vLabel = document.createElement('label');
+    vLabel.textContent = '2. Escribe el resultado (en cm³)';
+    vField.appendChild(vLabel);
+    const vInput = document.createElement('input');
+    vInput.type = 'number';
+    vInput.className = 'geo-input interactive';
+    vInput.id = 'geo3dValueInput';
+    vInput.placeholder = '?';
+    vField.appendChild(vInput);
+    form.appendChild(vField);
+
+    container.appendChild(visual);
+    container.appendChild(form);
+
+    const feedback = document.getElementById('geo3dFeedback');
+    if (feedback) { feedback.textContent = ''; feedback.className = 'geo-feedback'; }
+  }
+
+  function checkGeo3D() {
+    if (!geo3dCurrent) return;
+    const fInput = document.getElementById('geo3dFormulaInput');
+    const vInput = document.getElementById('geo3dValueInput');
+    const feedback = document.getElementById('geo3dFeedback');
+    if (!fInput || !vInput) return;
+
+    const userFormula = normalizeFormula(fInput.value);
+    const userValue = parseFloat(vInput.value);
+    const accepted = geo3dCurrent.figure.formulaAccept.map(normalizeFormula);
+    const formulaOk = accepted.includes(userFormula);
+    const valueOk = !isNaN(userValue) && Math.abs(userValue - geo3dCurrent.correctValue) < 0.5;
+
+    geo3dTotal++;
+    if (formulaOk && valueOk) {
+      geo3dCorrect++;
+      geo3dStreak++;
+      fInput.classList.add('correct');
+      vInput.classList.add('correct');
+      feedback.textContent = '¡Correcto! ' + geo3dCurrent.figure.formulaDisplay + ' = ' + geo3dCurrent.correctValue + ' cm³';
+      feedback.className = 'geo-feedback ok';
+      petData.points += 10;
+      petData.xp += 10;
+      petData.happy = Math.min(100, petData.happy + 5);
+      petData.health = Math.min(100, petData.health + 5);
+      updateHUD(); savePetData(); checkPetEvolution();
+      showToast('¡Bien hecho! +10 pts y +10 XP');
+      if (typeof jumpAnimName !== 'undefined' && jumpAnimName) playAction(jumpAnimName, 2000);
+      if (typeof playSound === 'function') playSound('coin');
+      analytics.correct_answers++;
+      analytics.games_played['geometria-3d'] = (analytics.games_played['geometria-3d'] || 0) + 1;
+      syncAnalytics();
+      setTimeout(generateGeo3DExercise, 1800);
+    } else {
+      geo3dStreak = 0;
+      if (!formulaOk) fInput.classList.add('wrong');
+      if (!valueOk) vInput.classList.add('wrong');
+      let msg = '';
+      if (!formulaOk && !valueOk) msg = 'Revisa la fórmula y el cálculo.';
+      else if (!formulaOk) msg = 'La fórmula no es correcta. Pista: ' + geo3dCurrent.figure.formulaDisplay;
+      else msg = 'Cálculo incorrecto. Vuelve a revisar las operaciones.';
+      feedback.textContent = msg + ' (Respuesta: ' + geo3dCurrent.correctValue + ' cm³)';
+      feedback.className = 'geo-feedback err';
+      if (typeof hitAnimName !== 'undefined' && hitAnimName) playAction(hitAnimName, 1500);
+      if (typeof playSound === 'function') playSound('fail');
+      analytics.wrong_answers++;
+      syncAnalytics();
+      setTimeout(() => { fInput.classList.remove('wrong'); vInput.classList.remove('wrong'); }, 600);
+    }
+    updateGeo3DStats();
+  }
+
+  function updateGeo3DStats() {
+    const s = document.getElementById('geo3dStreak');
+    const c = document.getElementById('geo3dCorrect');
+    const t = document.getElementById('geo3dTotal');
+    if (s) s.textContent = geo3dStreak;
+    if (c) c.textContent = geo3dCorrect;
+    if (t) t.textContent = geo3dTotal;
+  }
+
+  // --- Listeners de Geometría ---
+  // Sub-tabs 2D/3D/Aprender
+  document.querySelectorAll('.geo-subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.geo-subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const sub = btn.dataset.geoSub;
+      document.getElementById('geoPanel2d').classList.toggle('active', sub === '2d');
+      document.getElementById('geoPanel3d').classList.toggle('active', sub === '3d');
+      const aprenderPanel = document.getElementById('geoPanelAprender');
+      if (aprenderPanel) aprenderPanel.classList.toggle('active', sub === 'aprender');
+    });
+  });
+
+  // Dificultades 2D
+  document.querySelectorAll('.geo-diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.geo-diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      geo2dDifficulty = btn.dataset.geoDiff;
+      generateGeo2DExercise();
+    });
+  });
+
+  // Botones 2D
+  const geo2dCheckBtn = document.getElementById('geo2dCheckBtn');
+  const geo2dNextBtn = document.getElementById('geo2dNextBtn');
+  if (geo2dCheckBtn) geo2dCheckBtn.addEventListener('click', checkGeo2D);
+  if (geo2dNextBtn) geo2dNextBtn.addEventListener('click', () => {
+    geo2dStreak = 0;
+    updateGeo2DStats();
+    generateGeo2DExercise();
+  });
+
+  // Botones 3D
+  const geo3dCheckBtn = document.getElementById('geo3dCheckBtn');
+  const geo3dNextBtn = document.getElementById('geo3dNextBtn');
+  if (geo3dCheckBtn) geo3dCheckBtn.addEventListener('click', checkGeo3D);
+  if (geo3dNextBtn) geo3dNextBtn.addEventListener('click', () => {
+    geo3dStreak = 0;
+    updateGeo3DStats();
+    generateGeo3DExercise();
+  });
+
+  // Enter para comprobar
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const active2d = document.getElementById('geoPanel2d') && document.getElementById('geoPanel2d').classList.contains('active');
+    const active3d = document.getElementById('geoPanel3d') && document.getElementById('geoPanel3d').classList.contains('active');
+    const geoTabActive = document.getElementById('tab-geometria') && document.getElementById('tab-geometria').classList.contains('active');
+    if (!geoTabActive) return;
+    if (active2d && (e.target.id === 'geo2dFormulaInput' || e.target.id === 'geo2dValueInput')) {
+      e.preventDefault();
+      checkGeo2D();
+    } else if (active3d && (e.target.id === 'geo3dFormulaInput' || e.target.id === 'geo3dValueInput')) {
+      e.preventDefault();
+      checkGeo3D();
+    }
+  });
+
+  // Generar primeros ejercicios
+  generateGeo2DExercise();
+  generateGeo3DExercise();
+  // ===== FIN GEOMETRÍA =====
+
+
+  // ============================================================
+  // APRENDER GEOMETRÍA: LECCIONES PASO A PASO (14 figuras)
+  // ============================================================
+
+  // Función para crear elementos SVG con etiquetas
+  function geoLessonSvgEl(tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function geoLessonLabel(svg, x, y, text) {
+    const bg = geoLessonSvgEl('rect', { x: x - 16, y: y - 8, width: 32, height: 12, rx: 3, class: 'geo-label-bg' });
+    svg.appendChild(bg);
+    const t = geoLessonSvgEl('text', { x: x, y: y + 2, class: 'geo-label-text', 'text-anchor': 'middle' });
+    t.textContent = text;
+    svg.appendChild(t);
+  }
+
+  function geoLessonPolygonPoints(cx, cy, r, sides, rotation) {
+    rotation = rotation || -Math.PI / 2;
+    let pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = rotation + (i * 2 * Math.PI / sides);
+      pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+
+  // Construye un SVG de figura 2D con opciones: mode='static'|'area'|'perimetro'
+  function buildGeoLessonSVG2D(figureId, params, mode) {
+    const svg = geoLessonSvgEl('svg', { viewBox: '0 0 140 140', class: 'geo-lesson-svg' });
+    const cx = 70, cy = 70;
+
+    const addShapeAndTrace = function(shapeEl, traceEl) {
+      // shape (relleno)
+      shapeEl.setAttribute('class', 'geo-shape-fill' + (mode === 'area' ? ' area-fill' : ''));
+      svg.appendChild(shapeEl);
+      // trace de perímetro
+      if (mode === 'perimetro') {
+        const trace = traceEl.cloneNode(true);
+        trace.setAttribute('class', 'perim-trace');
+        trace.removeAttribute('fill');
+        svg.appendChild(trace);
+      }
+    };
+
+    switch (figureId) {
+      case 'circulo': {
+        const r = 44;
+        const shape = geoLessonSvgEl('circle', { cx, cy, r });
+        const trace = geoLessonSvgEl('circle', { cx, cy, r });
+        addShapeAndTrace(shape, trace);
+        // radio
+        svg.appendChild(geoLessonSvgEl('line', { x1: cx, y1: cy, x2: cx + r, y2: cy, class: 'geo-dimension-line' }));
+        geoLessonLabel(svg, cx + r/2, cy - 5, 'r=' + params.r);
+        break;
+      }
+      case 'cuadrado': {
+        const L = 64;
+        const x0 = cx - L/2, y0 = cy - L/2;
+        const shape = geoLessonSvgEl('rect', { x: x0, y: y0, width: L, height: L });
+        const trace = geoLessonSvgEl('rect', { x: x0, y: y0, width: L, height: L });
+        addShapeAndTrace(shape, trace);
+        geoLessonLabel(svg, cx, y0 + L + 10, 'L=' + params.L);
+        geoLessonLabel(svg, x0 - 16, cy, 'L=' + params.L);
+        break;
+      }
+      case 'triangulo': {
+        const bw = 70, hh = 56;
+        const x0 = cx - bw/2, y0 = cy + hh/2;
+        const x1 = cx + bw/2, y1 = cy + hh/2;
+        const x2 = cx, y2 = cy - hh/2;
+        const pts = x0+','+y0+' '+x1+','+y1+' '+x2+','+y2;
+        const shape = geoLessonSvgEl('polygon', { points: pts });
+        const trace = geoLessonSvgEl('polygon', { points: pts });
+        addShapeAndTrace(shape, trace);
+        svg.appendChild(geoLessonSvgEl('line', { x1: cx, y1: cy + hh/2, x2: cx, y2: cy - hh/2, class: 'geo-dimension-line' }));
+        geoLessonLabel(svg, cx, y0 + 12, 'b=' + params.b);
+        geoLessonLabel(svg, cx + 18, cy, 'h=' + params.h);
+        geoLessonLabel(svg, (x0+x2)/2 - 16, (y0+y2)/2, 'l=' + params.l1);
+        geoLessonLabel(svg, (x1+x2)/2 + 8, (y1+y2)/2, 'l=' + params.l2);
+        break;
+      }
+      case 'rectangulo': {
+        const bw = 84, hh = 52;
+        const x0 = cx - bw/2, y0 = cy - hh/2;
+        const shape = geoLessonSvgEl('rect', { x: x0, y: y0, width: bw, height: hh });
+        const trace = geoLessonSvgEl('rect', { x: x0, y: y0, width: bw, height: hh });
+        addShapeAndTrace(shape, trace);
+        geoLessonLabel(svg, cx, y0 + hh + 10, 'b=' + params.b);
+        geoLessonLabel(svg, x0 - 16, cy, 'h=' + params.h);
+        break;
+      }
+      case 'pentagono': case 'hexagono': case 'octagono': case 'decagono': {
+        const sidesMap = { pentagono: 5, hexagono: 6, octagono: 8, decagono: 10 };
+        const sides = sidesMap[figureId];
+        const r = 46;
+        const pts = geoLessonPolygonPoints(cx, cy, r, sides);
+        const shape = geoLessonSvgEl('polygon', { points: pts });
+        const trace = geoLessonSvgEl('polygon', { points: pts });
+        addShapeAndTrace(shape, trace);
+        // etiqueta de un lado
+        const v = pts.split(' ');
+        const p1 = v[0].split(',').map(Number);
+        const p2 = v[1].split(',').map(Number);
+        geoLessonLabel(svg, (p1[0]+p2[0])/2, (p1[1]+p2[1])/2 + 8, 'L=' + params.L);
+        // apotema
+        svg.appendChild(geoLessonSvgEl('line', { x1: cx, y1: cy, x2: cx, y2: cy + r * Math.cos(Math.PI/sides), class: 'geo-dimension-line' }));
+        geoLessonLabel(svg, cx + 16, cy + r * 0.55, 'a=' + params.a);
+        break;
+      }
+    }
+    return svg;
+  }
+
+  function buildGeoLessonSVG3D(figureId, params) {
+    const svg = geoLessonSvgEl('svg', { viewBox: '0 0 160 140', class: 'geo-lesson-svg' });
+    const cx = 80, cy = 70;
+
+    switch (figureId) {
+      case 'cubo': {
+        const s = 50;
+        const dx = 20, dy = -16;
+        svg.appendChild(geoLessonSvgEl('rect', { x: cx - s/2, y: cy - s/2 + 8, width: s, height: s, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('polygon', {
+          points: (cx-s/2)+','+(cy-s/2+8)+' '+(cx-s/2+dx)+','+(cy-s/2+8+dy)+' '+(cx+s/2+dx)+','+(cy-s/2+8+dy)+' '+(cx+s/2)+','+(cy-s/2+8),
+          class: 'geo-shape-fill area-fill', opacity: '0.7'
+        }));
+        svg.appendChild(geoLessonSvgEl('polygon', {
+          points: (cx+s/2)+','+(cy-s/2+8)+' '+(cx+s/2+dx)+','+(cy-s/2+8+dy)+' '+(cx+s/2+dx)+','+(cy+s/2+8+dy)+' '+(cx+s/2)+','+(cy+s/2+8),
+          class: 'geo-shape-fill area-fill', opacity: '0.5'
+        }));
+        geoLessonLabel(svg, cx, cy + s/2 + 18, 'L=' + params.L);
+        break;
+      }
+      case 'prisma-cuadrangular': {
+        const w = 56, h = 40;
+        const dx = 18, dy = -14;
+        svg.appendChild(geoLessonSvgEl('rect', { x: cx - w/2, y: cy - h/2 + 6, width: w, height: h, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('polygon', {
+          points: (cx-w/2)+','+(cy-h/2+6)+' '+(cx-w/2+dx)+','+(cy-h/2+6+dy)+' '+(cx+w/2+dx)+','+(cy-h/2+6+dy)+' '+(cx+w/2)+','+(cy-h/2+6),
+          class: 'geo-shape-fill area-fill', opacity: '0.7'
+        }));
+        svg.appendChild(geoLessonSvgEl('polygon', {
+          points: (cx+w/2)+','+(cy-h/2+6)+' '+(cx+w/2+dx)+','+(cy-h/2+6+dy)+' '+(cx+w/2+dx)+','+(cy+h/2+6+dy)+' '+(cx+w/2)+','+(cy+h/2+6),
+          class: 'geo-shape-fill area-fill', opacity: '0.5'
+        }));
+        geoLessonLabel(svg, cx, cy + h/2 + 16, 'L=' + params.L);
+        geoLessonLabel(svg, cx + w/2 + 14, cy + 2, 'h=' + params.h);
+        break;
+      }
+      case 'prisma-triangular': {
+        const bw = 60, hh = 34, H = 46;
+        const dx = 16, dy = -12;
+        const x0 = cx - bw/2, y0 = cy + hh/2;
+        const x1 = cx + bw/2, y1 = cy + hh/2;
+        const x2 = cx, y2 = cy - hh/2 + 4;
+        const pts = x0+','+y0+' '+x1+','+y1+' '+x2+','+y2;
+        svg.appendChild(geoLessonSvgEl('polygon', { points: pts, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('polygon', {
+          points: x0+','+y0+' '+(x0+dx)+','+(y0+dy)+' '+(x2+dx)+','+(y2+dy)+' '+x2+','+y2,
+          class: 'geo-shape-fill area-fill', opacity: '0.6'
+        }));
+        geoLessonLabel(svg, cx, y0 + 14, 'b=' + params.b);
+        geoLessonLabel(svg, cx + 20, cy - 4, 'h=' + params.h);
+        geoLessonLabel(svg, cx + bw/2 + 18, cy + 2, 'H=' + params.H);
+        break;
+      }
+      case 'piramide': {
+        const baseW = 60;
+        const x0 = cx - baseW/2, y0 = cy + 22;
+        const x1 = cx + baseW/2, y1 = cy + 22;
+        const apexX = cx, apexY = cy - 36;
+        const dx = 16, dy = -10;
+        svg.appendChild(geoLessonSvgEl('polygon', { points: x0+','+y0+' '+x1+','+y1+' '+(x1+dx)+','+(y1+dy)+' '+(x0+dx)+','+(y0+dy), class: 'geo-shape-fill area-fill', opacity: '0.5' }));
+        svg.appendChild(geoLessonSvgEl('polygon', { points: x0+','+y0+' '+x1+','+y1+' '+apexX+','+apexY, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('polygon', { points: x1+','+y1+' '+(x1+dx)+','+(y1+dy)+' '+apexX+','+apexY, class: 'geo-shape-fill area-fill', opacity: '0.7' }));
+        geoLessonLabel(svg, cx, y0 + 14, 'L=' + params.L);
+        geoLessonLabel(svg, cx + 18, cy - 8, 'h=' + params.h);
+        break;
+      }
+      case 'cilindro': {
+        const r = 30, h = 58;
+        const topY = cy - h/2, botY = cy + h/2;
+        svg.appendChild(geoLessonSvgEl('rect', { x: cx - r, y: topY, width: r*2, height: h, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('ellipse', { cx, cy: topY, rx: r, ry: 9, class: 'geo-shape-fill area-fill', opacity: '0.8' }));
+        svg.appendChild(geoLessonSvgEl('path', {
+          d: 'M ' + (cx - r) + ' ' + botY + ' A ' + r + ' 9 0 0 0 ' + (cx + r) + ' ' + botY,
+          stroke: 'var(--accent)', 'stroke-width': 2, fill: 'none'
+        }));
+        geoLessonLabel(svg, cx + r/2, topY - 5, 'r=' + params.r);
+        geoLessonLabel(svg, cx + r + 14, cy, 'h=' + params.h);
+        break;
+      }
+      case 'esfera': {
+        const r = 48;
+        svg.appendChild(geoLessonSvgEl('circle', { cx, cy, r, class: 'geo-shape-fill area-fill' }));
+        svg.appendChild(geoLessonSvgEl('ellipse', { cx, cy, rx: r, ry: 12, class: 'geo-dimension-line', opacity: '0.6' }));
+        svg.appendChild(geoLessonSvgEl('ellipse', { cx, cy, rx: 12, ry: r, class: 'geo-dimension-line', opacity: '0.6' }));
+        geoLessonLabel(svg, cx + r * 0.4, cy - r * 0.4, 'r=' + params.r);
+        break;
+      }
+    }
+    return svg;
+  }
+
+  // Definición de las 14 lecciones
+  const geoLessons = [
+    // === 2D ===
+    {
+      id: 'circulo', name: 'Círculo', group: '2d', params: { r: 5 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el círculo 🍕', text: 'El perímetro es el contorno: lo que mide todo el borde redondito.', svgMode: 'static' },
+            { title: 'La fórmula mágica', text: 'Para el círculo: P = 2 × π × r. π es como un pedacito mágico que vale 3.14.', formula: 'P = 2 × π × r' },
+            { title: 'Ponemos los números', text: 'Si r = 5, entonces: 2 × 3.14 × 5', substitute: 'P = 2 × 3.14 × 5' },
+            { title: '¡El resultado!', text: '2 × 3.14 × 5 = 31.4. ¡El contorno mide 31.4 cm!', result: '31.4 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el círculo 🍕', text: 'El área es lo que ocupa por dentro: toda la superficie pintada.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = π × r × r. Multiplicamos π por el radio dos veces.', formula: 'A = π × r²' },
+            { title: 'Ponemos los números', text: 'Si r = 5: 3.14 × 5 × 5', substitute: 'A = 3.14 × 5 × 5' },
+            { title: '¡El resultado!', text: '3.14 × 25 = 78.5. ¡El círculo ocupa 78.5 cm² por dentro!', result: '78.5 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'cuadrado', name: 'Cuadrado', group: '2d', params: { L: 6 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el cuadrado ⬜', text: 'El perímetro es el contorno: sumar los 4 lados.', svgMode: 'static' },
+            { title: 'La fórmula', text: 'Como los 4 lados son iguales: P = 4 × L', formula: 'P = 4 × L' },
+            { title: 'Ponemos los números', text: 'Si L = 6: 4 × 6', substitute: 'P = 4 × 6' },
+            { title: '¡El resultado!', text: '4 × 6 = 24. ¡El contorno mide 24 cm!', result: '24 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el cuadrado ⬜', text: 'El área es lo que ocupa por dentro: todo el relleno.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = L × L. Multiplicamos lado por lado.', formula: 'A = L × L' },
+            { title: 'Ponemos los números', text: 'Si L = 6: 6 × 6', substitute: 'A = 6 × 6' },
+            { title: '¡El resultado!', text: '6 × 6 = 36. ¡El cuadrado ocupa 36 cm² por dentro!', result: '36 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'triangulo', name: 'Triángulo', group: '2d', params: { b: 6, h: 4, l1: 5, l2: 5 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el triángulo 🔺', text: 'El perímetro es sumar los 3 lados.', svgMode: 'static' },
+            { title: 'La fórmula', text: 'P = lado 1 + lado 2 + lado 3 (la base es uno de los lados).', formula: 'P = l1 + l2 + b' },
+            { title: 'Ponemos los números', text: '5 + 5 + 6', substitute: 'P = 5 + 5 + 6' },
+            { title: '¡El resultado!', text: '5 + 5 + 6 = 16. ¡El contorno mide 16 cm!', result: '16 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el triángulo 🔺', text: 'El área es lo que ocupa por dentro.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = (base × altura) ÷ 2. Es como medio rectángulo.', formula: 'A = (b × h) ÷ 2' },
+            { title: 'Ponemos los números', text: '(6 × 4) ÷ 2', substitute: 'A = (6 × 4) ÷ 2' },
+            { title: '¡El resultado!', text: '24 ÷ 2 = 12. ¡El triángulo ocupa 12 cm² por dentro!', result: '12 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'rectangulo', name: 'Rectángulo', group: '2d', params: { b: 8, h: 5 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el rectángulo ▭', text: 'El perímetro es el contorno: sumar los 4 lados.', svgMode: 'static' },
+            { title: 'La fórmula', text: 'Como hay 2 lados largos y 2 cortos: P = 2 × (b + h)', formula: 'P = 2 × (b + h)' },
+            { title: 'Ponemos los números', text: '2 × (8 + 5)', substitute: 'P = 2 × (8 + 5)' },
+            { title: '¡El resultado!', text: '2 × 13 = 26. ¡El contorno mide 26 cm!', result: '26 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el rectángulo ▭', text: 'El área es lo que ocupa por dentro.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = base × altura. Es como contar cuadraditos.', formula: 'A = b × h' },
+            { title: 'Ponemos los números', text: '8 × 5', substitute: 'A = 8 × 5' },
+            { title: '¡El resultado!', text: '8 × 5 = 40. ¡El rectángulo ocupa 40 cm² por dentro!', result: '40 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'pentagono', name: 'Pentágono', group: '2d', params: { L: 4, a: 3 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el pentágono ⬠', text: 'Tiene 5 lados iguales. El perímetro es sumarlos todos.', svgMode: 'static' },
+            { title: 'La fórmula', text: 'Como los 5 lados son iguales: P = 5 × L', formula: 'P = 5 × L' },
+            { title: 'Ponemos los números', text: '5 × 4', substitute: 'P = 5 × 4' },
+            { title: '¡El resultado!', text: '5 × 4 = 20. ¡El contorno mide 20 cm!', result: '20 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el pentágono ⬠', text: 'El área es lo que ocupa por dentro. La "a" es la apotema: del centro al medio de un lado.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = (Perímetro × apotema) ÷ 2', formula: 'A = (P × a) ÷ 2' },
+            { title: 'Ponemos los números', text: 'Si P = 20 y a = 3: (20 × 3) ÷ 2', substitute: 'A = (20 × 3) ÷ 2' },
+            { title: '¡El resultado!', text: '60 ÷ 2 = 30. ¡El pentágono ocupa 30 cm² por dentro!', result: '30 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'hexagono', name: 'Hexágono', group: '2d', params: { L: 4, a: 3 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el hexágono ⬡', text: 'Tiene 6 lados iguales (como un panal de abejas 🐝).', svgMode: 'static' },
+            { title: 'La fórmula', text: 'P = 6 × L', formula: 'P = 6 × L' },
+            { title: 'Ponemos los números', text: '6 × 4', substitute: 'P = 6 × 4' },
+            { title: '¡El resultado!', text: '6 × 4 = 24. ¡El contorno mide 24 cm!', result: '24 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el hexágono ⬡', text: 'El área es lo que ocupa por dentro. La apotema "a" va del centro al medio de un lado.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = (Perímetro × apotema) ÷ 2', formula: 'A = (P × a) ÷ 2' },
+            { title: 'Ponemos los números', text: 'Si P = 24 y a = 3: (24 × 3) ÷ 2', substitute: 'A = (24 × 3) ÷ 2' },
+            { title: '¡El resultado!', text: '72 ÷ 2 = 36. ¡El hexágono ocupa 36 cm² por dentro!', result: '36 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'octagono', name: 'Octágono', group: '2d', params: { L: 3, a: 4 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el octágono 🛑', text: 'Tiene 8 lados iguales (como una señal de STOP).', svgMode: 'static' },
+            { title: 'La fórmula', text: 'P = 8 × L', formula: 'P = 8 × L' },
+            { title: 'Ponemos los números', text: '8 × 3', substitute: 'P = 8 × 3' },
+            { title: '¡El resultado!', text: '8 × 3 = 24. ¡El contorno mide 24 cm!', result: '24 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el octágono 🛑', text: 'El área es lo que ocupa por dentro.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = (Perímetro × apotema) ÷ 2', formula: 'A = (P × a) ÷ 2' },
+            { title: 'Ponemos los números', text: 'Si P = 24 y a = 4: (24 × 4) ÷ 2', substitute: 'A = (24 × 4) ÷ 2' },
+            { title: '¡El resultado!', text: '96 ÷ 2 = 48. ¡El octágono ocupa 48 cm² por dentro!', result: '48 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'decagono', name: 'Decágono', group: '2d', params: { L: 3, a: 5 },
+      subtopics: [
+        {
+          id: 'perimetro', label: 'Perímetro', operation: 'P = ?',
+          steps: [
+            { title: 'Mira el decágono 🔟', text: 'Tiene 10 lados iguales. ¡Casi parece un círculo!', svgMode: 'static' },
+            { title: 'La fórmula', text: 'P = 10 × L', formula: 'P = 10 × L' },
+            { title: 'Ponemos los números', text: '10 × 3', substitute: 'P = 10 × 3' },
+            { title: '¡El resultado!', text: '10 × 3 = 30. ¡El contorno mide 30 cm!', result: '30 cm', reward: true }
+          ]
+        },
+        {
+          id: 'area', label: 'Área', operation: 'A = ?',
+          steps: [
+            { title: 'Mira el decágono 🔟', text: 'El área es lo que ocupa por dentro.', svgMode: 'area' },
+            { title: 'La fórmula', text: 'A = (Perímetro × apotema) ÷ 2', formula: 'A = (P × a) ÷ 2' },
+            { title: 'Ponemos los números', text: 'Si P = 30 y a = 5: (30 × 5) ÷ 2', substitute: 'A = (30 × 5) ÷ 2' },
+            { title: '¡El resultado!', text: '150 ÷ 2 = 75. ¡El decágono ocupa 75 cm² por dentro!', result: '75 cm²', reward: true }
+          ]
+        }
+      ]
+    },
+    // === 3D ===
+    {
+      id: 'cubo', name: 'Cubo (3D)', group: '3d', params: { L: 4 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira el cubo 🎲', text: 'El volumen es cuánto cabe por dentro. ¡Como llenarlo de cubitos chiquitos!' },
+            { title: 'La fórmula', text: 'V = L × L × L (multiplicamos el lado 3 veces).', formula: 'V = L × L × L' },
+            { title: 'Ponemos los números', text: 'Si L = 4: 4 × 4 × 4', substitute: 'V = 4 × 4 × 4' },
+            { title: '¡El resultado!', text: '4 × 4 × 4 = 64. ¡Caben 64 cubitos chiquitos!', result: '64 cm³', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'prisma-cuadrangular', name: 'Prisma Cuadrangular', group: '3d', params: { L: 3, h: 6 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira el prisma 📦', text: 'Es como una caja: la base es un cuadrado y tiene altura.' },
+            { title: 'La fórmula', text: 'V = L × L × h. El área de la base por la altura.', formula: 'V = L × L × h' },
+            { title: 'Ponemos los números', text: 'Si L = 3 y h = 6: 3 × 3 × 6', substitute: 'V = 3 × 3 × 6' },
+            { title: '¡El resultado!', text: '9 × 6 = 54. ¡Caben 54 cubitos!', result: '54 cm³', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'prisma-triangular', name: 'Prisma Triangular', group: '3d', params: { b: 4, h: 3, H: 6 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira el prisma triangular 🔺', text: 'La base es un triángulo. ¡Como una tienda de campaña!' },
+            { title: 'La fórmula', text: 'V = (base × altura del triángulo ÷ 2) × altura del prisma.', formula: 'V = (b × h ÷ 2) × H' },
+            { title: 'Ponemos los números', text: 'Si b=4, h=3, H=6: (4×3÷2)×6', substitute: 'V = (4 × 3 ÷ 2) × 6' },
+            { title: '¡El resultado!', text: '(12÷2)×6 = 6×6 = 36. ¡Caben 36 cubitos!', result: '36 cm³', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'piramide', name: 'Pirámide', group: '3d', params: { L: 4, h: 6 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira la pirámide 🔺', text: '¡Como las de Egipto! Termina en puntita arriba.' },
+            { title: 'La fórmula', text: 'V = (L × L × h) ÷ 3. Es como un tercio del prisma.', formula: 'V = (L × L × h) ÷ 3' },
+            { title: 'Ponemos los números', text: 'Si L=4 y h=6: (4×4×6)÷3', substitute: 'V = (4 × 4 × 6) ÷ 3' },
+            { title: '¡El resultado!', text: '(16×6)÷3 = 96÷3 = 32. ¡Caben 32 cubitos!', result: '32 cm³', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'cilindro', name: 'Cilindro', group: '3d', params: { r: 3, h: 6 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira el cilindro 🥫', text: '¡Como una lata de atún! Tiene dos círculos y un tubo.' },
+            { title: 'La fórmula', text: 'V = π × r × r × h. El área del círculo por la altura.', formula: 'V = π × r² × h' },
+            { title: 'Ponemos los números', text: 'Si r=3 y h=6: 3.14×3×3×6', substitute: 'V = 3.14 × 3 × 3 × 6' },
+            { title: '¡El resultado!', text: '3.14 × 9 × 6 = 169.56. ¡Caben 169.56 cubitos!', result: '169.56 cm³', reward: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'esfera', name: 'Esfera', group: '3d', params: { r: 3 },
+      subtopics: [
+        {
+          id: 'volumen', label: 'Volumen', operation: 'V = ?',
+          steps: [
+            { title: 'Mira la esfera ⚽', text: '¡Como una pelota! Redonda por todos lados.' },
+            { title: 'La fórmula', text: 'V = (4 × π × r × r × r) ÷ 3. Multiplicamos el radio 3 veces.', formula: 'V = (4 × π × r³) ÷ 3' },
+            { title: 'Ponemos los números', text: 'Si r=3: (4×3.14×3×3×3)÷3', substitute: 'V = (4 × 3.14 × 27) ÷ 3' },
+            { title: '¡El resultado!', text: '(4×84.78)÷3 = 339.12÷3 = 113.04. ¡Caben 113.04 cubitos!', result: '113.04 cm³', reward: true }
+          ]
+        }
+      ]
+    }
+  ];
+
+  let currentGeoLessonIdx = 0;
+  let currentGeoSubtopicIdx = 0;
+  let currentGeoStepIdx = 0;
+  let completedGeoLessons = {};
+  try {
+    const saved = safeLocalStorageGet('mathLiveGeoLessons');
+    if (saved) completedGeoLessons = JSON.parse(saved);
+  } catch(e) {}
+  function saveCompletedGeoLessons() { safeLocalStorageSet('mathLiveGeoLessons', JSON.stringify(completedGeoLessons)); }
+
+  const geoLessonSelector = document.getElementById('geoLessonSelector');
+  const geoLessonSubtopics = document.getElementById('geoLessonSubtopics');
+  const geoLessonOp = document.getElementById('geoLessonOp');
+  const geoLessonTitle = document.getElementById('geoLessonTitle');
+  const geoLessonStepIndicator = document.getElementById('geoLessonStepIndicator');
+  const geoLessonStepTitle = document.getElementById('geoLessonStepTitle');
+  const geoLessonStepText = document.getElementById('geoLessonStepText');
+  const geoLessonStepVisual = document.getElementById('geoLessonStepVisual');
+  const geoLessonPrevBtn = document.getElementById('geoLessonPrevBtn');
+  const geoLessonNextBtn = document.getElementById('geoLessonNextBtn');
+  const geoLessonPracticeBtn = document.getElementById('geoLessonPracticeBtn');
+
+  function initGeoLessonSelector() {
+    if (!geoLessonSelector) return;
+    geoLessonSelector.innerHTML = '';
+    geoLessons.forEach((lesson, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'geo-lesson-btn interactive';
+      if (idx === currentGeoLessonIdx) btn.classList.add('active');
+      btn.textContent = (completedGeoLessons[lesson.id + '-' + (lesson.subtopics[0] ? lesson.subtopics[currentGeoSubtopicIdx].id : '')] ? '✓ ' : '') + lesson.name;
+      btn.addEventListener('click', () => {
+        currentGeoLessonIdx = idx;
+        currentGeoSubtopicIdx = 0;
+        currentGeoStepIdx = 0;
+        initGeoLessonSelector();
+        renderGeoLessonStep();
+      });
+      geoLessonSelector.appendChild(btn);
+    });
+  }
+
+  function initGeoLessonSubtopics() {
+    if (!geoLessonSubtopics) return;
+    geoLessonSubtopics.innerHTML = '';
+    const lesson = geoLessons[currentGeoLessonIdx];
+    if (!lesson || lesson.subtopics.length <= 1) return;
+    lesson.subtopics.forEach((sub, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'geo-lesson-sub interactive';
+      if (idx === currentGeoSubtopicIdx) btn.classList.add('active');
+      btn.textContent = sub.label;
+      btn.addEventListener('click', () => {
+        currentGeoSubtopicIdx = idx;
+        currentGeoStepIdx = 0;
+        initGeoLessonSubtopics();
+        renderGeoLessonStep();
+      });
+      geoLessonSubtopics.appendChild(btn);
+    });
+  }
+
+  function renderGeoLessonStep() {
+    const lesson = geoLessons[currentGeoLessonIdx];
+    if (!lesson) return;
+    const subtopic = lesson.subtopics[currentGeoSubtopicIdx];
+    const step = subtopic.steps[currentGeoStepIdx];
+
+    if (geoLessonOp) geoLessonOp.textContent = subtopic.operation;
+    if (geoLessonTitle) geoLessonTitle.textContent = lesson.name + ' — ' + subtopic.label;
+    if (geoLessonStepTitle) geoLessonStepTitle.textContent = step.title;
+    if (geoLessonStepText) geoLessonStepText.textContent = step.text;
+
+    // Indicador de pasos
+    if (geoLessonStepIndicator) {
+      geoLessonStepIndicator.innerHTML = '';
+      subtopic.steps.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'frac-step-dot';
+        if (i < currentGeoStepIdx) dot.classList.add('done');
+        if (i === currentGeoStepIdx) dot.classList.add('active');
+        geoLessonStepIndicator.appendChild(dot);
+      });
+    }
+
+    // Visual
+    if (geoLessonStepVisual) {
+      geoLessonStepVisual.innerHTML = '';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-center';
+
+      // SVG
+      if (lesson.group === '2d') {
+        wrapper.appendChild(buildGeoLessonSVG2D(lesson.id, lesson.params, step.svgMode || 'static'));
+      } else {
+        wrapper.appendChild(buildGeoLessonSVG3D(lesson.id, lesson.params));
+      }
+
+      // Fórmula / sustitución / resultado
+      if (step.formula) {
+        const f = document.createElement('div');
+        f.className = 'geo-lesson-formula';
+        f.textContent = step.formula;
+        wrapper.appendChild(f);
+      }
+      if (step.substitute) {
+        const s = document.createElement('div');
+        s.className = 'geo-lesson-substitute';
+        s.textContent = step.substitute;
+        wrapper.appendChild(s);
+      }
+      if (step.result) {
+        const r = document.createElement('div');
+        r.className = 'geo-lesson-result celebrate';
+        r.textContent = '✨ ' + step.result + ' ✨';
+        wrapper.appendChild(r);
+      }
+
+      geoLessonStepVisual.appendChild(wrapper);
+    }
+
+    // Botones
+    if (geoLessonPrevBtn) geoLessonPrevBtn.style.display = currentGeoStepIdx > 0 ? 'inline-flex' : 'none';
+    if (geoLessonNextBtn) geoLessonNextBtn.style.display = currentGeoStepIdx < subtopic.steps.length - 1 ? 'inline-flex' : 'none';
+    if (geoLessonPracticeBtn) geoLessonPracticeBtn.style.display = (currentGeoStepIdx === subtopic.steps.length - 1) ? 'inline-flex' : 'none';
+
+    // Recompensa al completar
+    const lessonKey = lesson.id + '-' + subtopic.id;
+    if (step.reward && !completedGeoLessons[lessonKey]) {
+      completedGeoLessons[lessonKey] = true;
+      saveCompletedGeoLessons();
+      petData.points += 5;
+      petData.xp += 5;
+      petData.happy = Math.min(100, petData.happy + 3);
+      updateHUD();
+      savePetData();
+      checkPetEvolution();
+      showToast('¡Aprendiste algo nuevo! +5 puntos y +5 XP 🌟');
+      if (typeof jumpAnimName !== 'undefined' && jumpAnimName) playAction(jumpAnimName, 2000);
+      if (typeof playSound === 'function') playSound('coin');
+      analytics.correct_answers = (analytics.correct_answers || 0) + 1;
+      analytics.games_played['geometria-aprender'] = (analytics.games_played['geometria-aprender'] || 0) + 1;
+      syncAnalytics();
+    }
+  }
+
+  if (geoLessonPrevBtn) geoLessonPrevBtn.addEventListener('click', () => {
+    if (currentGeoStepIdx > 0) {
+      currentGeoStepIdx--;
+      renderGeoLessonStep();
+      if (typeof playSound === 'function') playSound('pop');
+    }
+  });
+
+  if (geoLessonNextBtn) geoLessonNextBtn.addEventListener('click', () => {
+    const lesson = geoLessons[currentGeoLessonIdx];
+    const subtopic = lesson.subtopics[currentGeoSubtopicIdx];
+    if (currentGeoStepIdx < subtopic.steps.length - 1) {
+      currentGeoStepIdx++;
+      renderGeoLessonStep();
+      if (typeof playSound === 'function') playSound('pop');
+    }
+  });
+
+  if (geoLessonPracticeBtn) geoLessonPracticeBtn.addEventListener('click', () => {
+    // Cambiar a la sub-pestaña correspondiente (2d o 3d) según el grupo de la lección
+    const lesson = geoLessons[currentGeoLessonIdx];
+    const targetSub = lesson.group; // '2d' o '3d'
+    document.querySelectorAll('.geo-subtab').forEach(b => b.classList.remove('active'));
+    const subBtn = document.querySelector('.geo-subtab[data-geo-sub="' + targetSub + '"]');
+    if (subBtn) {
+      subBtn.classList.add('active');
+      document.getElementById('geoPanel2d').classList.toggle('active', targetSub === '2d');
+      document.getElementById('geoPanel3d').classList.toggle('active', targetSub === '3d');
+      document.getElementById('geoPanelAprender').classList.remove('active');
+      // Forzar generación de un ejercicio del mismo tipo de figura (si es posible)
+      // Forzar figura específica
+      try {
+        if (targetSub === '2d') {
+          const fig = geoFigures2D.find(f => f.id === lesson.id);
+          if (fig) {
+            const mode = subtopic.id === 'perimetro' ? 'perimetro' : (subtopic.id === 'area' ? 'area' : 'mixto');
+            geo2dDifficulty = mode;
+            document.querySelectorAll('.geo-diff-btn').forEach(b => b.classList.toggle('active', b.dataset.geoDiff === mode));
+            const params = {};
+            fig.params.forEach(p => { params[p.key] = lesson.params[p.key] !== undefined ? lesson.params[p.key] : Math.floor(Math.random() * (p.max - p.min + 1)) + p.min; });
+            const formulaDef = fig[mode];
+            const correctValue = formulaDef.calc(params);
+            geo2dCurrent = { figure: fig, params, mode, formulaDef, correctValue: Math.round(correctValue * 100) / 100 };
+            window.geo2dCurrent = geo2dCurrent;
+            renderGeo2DExercise();
+          }
+        } else {
+          const fig = geoFigures3D.find(f => f.id === lesson.id);
+          if (fig) {
+            const params = {};
+            fig.params.forEach(p => { params[p.key] = lesson.params[p.key] !== undefined ? lesson.params[p.key] : Math.floor(Math.random() * (p.max - p.min + 1)) + p.min; });
+            const correctValue = fig.calc(params);
+            geo3dCurrent = { figure: fig, params, correctValue: Math.round(correctValue * 100) / 100 };
+            window.geo3dCurrent = geo3dCurrent;
+            renderGeo3DExercise();
+          }
+        }
+      } catch(e) { console.error('Error al preparar práctica:', e); }
+      showToast('¡Practica esta figura!');
+    }
+  });
+
+  initGeoLessonSelector();
+  initGeoLessonSubtopics();
+  renderGeoLessonStep();
+  // ===== FIN APRENDER GEOMETRÍA =====
+
   // LÓGICA AR PURO
   const btnAR = document.getElementById('btnAR');
   const pureArOverlay = document.getElementById('pureArOverlay');
