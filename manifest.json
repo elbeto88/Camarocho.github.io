@@ -1,7 +1,7 @@
 {
-  "name": "Math Live",
-  "short_name": "Math Live",
-  "description": "Aprende matemáticas con tu mascota virtual",
+  "name": "Mundo Camarocho",
+  "short_name": "Camarocho",
+  "description": "Diviértete con tu compañero en el mundo de Camarocho",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

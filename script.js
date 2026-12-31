@@ -230,7 +230,7 @@ try {
       if (exists) {
         petData.level = newLevel;
         loadPetModel(newModelUrl);
-        showToast("¡EVOLUCIÓN! Tu mascota ha subido al Nivel " + newLevel + " 🎉");
+        showToast("¡EVOLUCIÓN! Tu compañero ha subido al Nivel " + newLevel + " 🎉");
         if (jumpAnimName) playAction(jumpAnimName, 3000);
       }
       savePetData(); updateHUD();
@@ -239,10 +239,10 @@ try {
 
   function checkPetStatus() {
     if (petData.health < 50) {
-      if (!isPetSick) { isPetSick = true; showToast("Tu mascota se siente débil... ¡Resuelve retos!"); }
+      if (!isPetSick) { isPetSick = true; showToast("Tu compañero se siente débil... ¡Resuelve retos!"); }
       if (!isBusy && sleepAnimName) setAllViewersAnimation(sleepAnimName);
     } else {
-      if (isPetSick) { isPetSick = false; showToast("¡Tu mascota se siente mucho mejor!"); if (!isBusy && idleAnimName) setAllViewersAnimation(idleAnimName); }
+      if (isPetSick) { isPetSick = false; showToast("¡Tu compañero se siente mucho mejor!"); if (!isBusy && idleAnimName) setAllViewersAnimation(idleAnimName); }
     }
   }
 
@@ -254,10 +254,10 @@ try {
   }, 5000);
 
   const availablePets = [
-    { id: 'modelo', name: 'Mascota 1', src: 'modelo.glb' }, { id: 'modelo1', name: 'Mascota 2', src: 'modelo1.glb' },
-    { id: 'modelo2', name: 'Mascota 3', src: 'modelo2.glb' }, { id: 'modelo4', name: 'Mascota 4', src: 'modelo4.glb' },
-    { id: 'modelo5', name: 'Mascota 5', src: 'modelo5.glb' }, { id: 'modelo6', name: 'Mascota 6', src: 'modelo6.glb' },
-    { id: 'modelo7', name: 'Mascota 7', src: 'modelo7.glb' }, { id: 'modelo8', name: 'Mascota 8', src: 'modelo8.glb' }
+    { id: 'modelo', name: 'Compañero 1', src: 'modelo.glb' }, { id: 'modelo1', name: 'Compañero 2', src: 'modelo1.glb' },
+    { id: 'modelo2', name: 'Compañero 3', src: 'modelo2.glb' }, { id: 'modelo4', name: 'Compañero 4', src: 'modelo4.glb' },
+    { id: 'modelo5', name: 'Compañero 5', src: 'modelo5.glb' }, { id: 'modelo6', name: 'Compañero 6', src: 'modelo6.glb' },
+    { id: 'modelo7', name: 'Compañero 7', src: 'modelo7.glb' }, { id: 'modelo8', name: 'Compañero 8', src: 'modelo8.glb' }
   ];
   const selectionOverlay = document.getElementById('selectionOverlay');
   const petGrid = document.getElementById('petGrid');
@@ -293,7 +293,7 @@ try {
     if (petData.points < 2) { showToast("¡Necesitas más puntos! Resuelve un reto."); if (hitAnimName) playAction(hitAnimName, 2000); return; }
     petData.points -= 2; petData.hunger = Math.min(100, petData.hunger + 15); petData.health = Math.min(100, petData.health + 5); petData.sleep = Math.max(0, petData.sleep - 5); 
     if (eatAnimName) playAction(eatAnimName, 3000);
-    updateHUD(); savePetData(); showToast("¡" + (petData.name || "Tu mascota") + " está comiendo!");
+    updateHUD(); savePetData(); showToast("¡" + (petData.name || "Tu compañero") + " está comiendo!");
     analytics.pet_actions.feed = (analytics.pet_actions.feed || 0) + 1; syncAnalytics();
   });
   if (btnPlay) btnPlay.addEventListener('click', () => {
@@ -301,7 +301,7 @@ try {
     if (petData.points < 2) { showToast("¡Necesitas más puntos! Resuelve un reto."); if (hitAnimName) playAction(hitAnimName, 2000); return; }
     petData.points -= 2; petData.happy = Math.min(100, petData.happy + 15); petData.hunger = Math.max(0, petData.hunger - 10); petData.sleep = Math.max(0, petData.sleep - 15); 
     if (playAnimName) playAction(playAnimName, 3000);
-    updateHUD(); savePetData(); showToast("¡Jugando con " + (petData.name || "tu mascota") + "!");
+    updateHUD(); savePetData(); showToast("¡Jugando con " + (petData.name || "tu compañero") + "!");
     analytics.pet_actions.play = (analytics.pet_actions.play || 0) + 1; syncAnalytics();
   });
   if (btnSleep) btnSleep.addEventListener('click', () => {
@@ -309,7 +309,7 @@ try {
     if (petData.points < 2) { showToast("¡Necesitas más puntos! Resuelve un reto."); if (hitAnimName) playAction(hitAnimName, 2000); return; }
     petData.points -= 2; petData.sleep = Math.min(100, petData.sleep + 40); petData.health = Math.min(100, petData.health + 15); petData.hunger = Math.max(0, petData.hunger - 5); 
     if (sleepAnimName) playAction(sleepAnimName, 4000);
-    updateHUD(); savePetData(); showToast((petData.name || "Tu mascota") + " está descansando...");
+    updateHUD(); savePetData(); showToast((petData.name || "Tu compañero") + " está descansando...");
     analytics.pet_actions.sleep = (analytics.pet_actions.sleep || 0) + 1; syncAnalytics();
   });
 
@@ -2349,13 +2349,15 @@ try {
     const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 
-    function reward(msg) {
+    function reward(gameKey, msg) {
       petData.points += 10; petData.xp += 10;
       petData.happy = Math.min(100, petData.happy + 5);
       petData.health = Math.min(100, petData.health + 5);
       updateHUD(); savePetData(); checkPetEvolution();
       if (typeof playAction === 'function' && jumpAnimName) playAction(jumpAnimName, 2000);
-      analytics.correct_answers++; syncAnalytics();
+      analytics.correct_answers++;
+      if (gameKey) analytics.games_played[gameKey] = (analytics.games_played[gameKey] || 0) + 1;
+      syncAnalytics();
       showToast(msg || '¡Excelente! +10 puntos y +10 XP.');
     }
     function wrongAnswer() {
@@ -2407,7 +2409,11 @@ try {
         for (let i = 0; i < n; i++) timers.push(setTimeout(() => cells[i].classList.add('on'), i * 12));
         if (label) label.textContent = n + ' de 100 cuadros = ' + n + '%';
       }
-      document.querySelectorAll('[data-pct-fill]').forEach(btn => btn.addEventListener('click', () => paint(parseInt(btn.dataset.pctFill, 10))));
+      document.querySelectorAll('[data-pct-fill]').forEach(btn => btn.addEventListener('click', () => {
+        paint(parseInt(btn.dataset.pctFill, 10));
+        analytics.games_played['porcentajes-aprender'] = (analytics.games_played['porcentajes-aprender'] || 0) + 1;
+        syncAnalytics();
+      }));
     })();
 
     /* --- Pinta el % (de cantidad a porcentaje) --- */
@@ -2437,7 +2443,7 @@ try {
           input.classList.add('correct');
           setFeedback(fb, true, '¡Correcto! ' + target + ' de 100 = ' + target + '%');
           showExplain(ex, 'Cada cuadro vale 1%. <span class="step">' + target + ' cuadros × 1% = ' + target + '%</span>');
-          reward();
+          reward('porcentajes-pinta');
         } else {
           input.classList.add('wrong');
           setTimeout(() => input.classList.remove('wrong'), 500);
@@ -2490,7 +2496,7 @@ try {
           countEl.textContent = answer;
           setFeedback(fb, true, '¡Correcto! ' + pct + '% de ' + base + ' = ' + fmtNum(answer));
           showExplain(ex, '<span class="step">' + base + ' ÷ 100 = ' + fmtNum(base / 100) + ' (el 1%)</span> <span class="step">' + fmtNum(base / 100) + ' × ' + pct + ' = ' + fmtNum(answer) + '</span>');
-          reward();
+          reward('porcentajes-cantidad');
         } else {
           btn.classList.add('wrong');
           setFeedback(fb, false, '¡Casi! Recuerda: divide entre 100 y multiplica.');
@@ -2544,7 +2550,7 @@ try {
           btn.classList.add('correct');
           setFeedback(fb, true, '¡Correcto! Pagarás $' + final);
           showExplain(ex, '<span class="step">$' + price + ' − ' + disc + '%</span> <span class="step">$' + price + ' − $' + fmtNum(amount) + ' = $' + final + '</span>');
-          reward();
+          reward('porcentajes-descuentos');
         } else {
           btn.classList.add('wrong');
           setFeedback(fb, false, '¡Casi! El descuento son $' + fmtNum(amount) + '.');
@@ -2627,7 +2633,7 @@ try {
               quizAnswered = true;
               btn.classList.add('correct');
               setFeedback(quizFb, true, '¡Correcto! Vale $' + quizValue);
-              reward();
+              reward('dinero-conocer');
               clearTimeout(quizTimer);
               quizTimer = setTimeout(genQuiz, 1800);
             } else {
@@ -2682,7 +2688,7 @@ try {
           done = true;
           zone.classList.add('done');
           setFeedback(fb, true, '¡Exacto! Armaste $' + target + ' 🎉');
-          reward();
+          reward('dinero-armar');
         } else if (paid > target) {
           zone.classList.add('over');
           setTimeout(() => zone.classList.remove('over'), 600);
@@ -2748,7 +2754,7 @@ try {
           zone.classList.add('done');
           drawer.classList.add('open');
           setFeedback(fb, true, '¡Cambio exacto! Devolviste $' + change + ' 🧾');
-          reward();
+          reward('dinero-cambio');
         } else if (given > change) {
           zone.classList.add('over');
           setTimeout(() => zone.classList.remove('over'), 600);
@@ -2834,7 +2840,7 @@ try {
         if (offer === best) {
           card.classList.add('correct');
           setFeedback(fb, true, '¡Bien pensado! Conviene comprar en la Tienda ' + best.tag + ' por $' + best.final);
-          reward();
+          reward('dinero-ofertas');
         } else {
           card.classList.add('wrong');
           setFeedback(fb, false, 'Cuidado: la Tienda ' + best.tag + ' sale más barata ($' + best.final + ').');
@@ -2876,7 +2882,7 @@ try {
           input.classList.add('correct'); input.disabled = true;
           setFeedback(fb, true, '¡Correcto! ' + (item.resultText || ('= ' + fmtNum(item.ans))));
           showExplain(ex, item.explain || '');
-          reward();
+          reward(cfg.gameKey);
           if (cfg.onCorrect) cfg.onCorrect(item);
         } else {
           input.classList.add('wrong');
@@ -3025,6 +3031,7 @@ try {
       });
 
       makeConversionGame({
+        gameKey: 'medidas-longitud',
         questionEl: 'medLonQuestion', inputEl: 'medLonInput',
         checkBtn: 'medLonCheckBtn', nextBtn: 'medLonNextBtn',
         feedbackEl: 'medLonFeedback', explainEl: 'medLonExplain',
@@ -3072,6 +3079,7 @@ try {
       });
 
       makeConversionGame({
+        gameKey: 'medidas-peso',
         questionEl: 'medPesoQuestion', inputEl: 'medPesoInput',
         checkBtn: 'medPesoCheckBtn', nextBtn: 'medPesoNextBtn',
         feedbackEl: 'medPesoFeedback', explainEl: 'medPesoExplain',
@@ -3117,6 +3125,7 @@ try {
       });
 
       makeConversionGame({
+        gameKey: 'medidas-capacidad',
         questionEl: 'medCapQuestion', inputEl: 'medCapInput',
         checkBtn: 'medCapCheckBtn', nextBtn: 'medCapNextBtn',
         feedbackEl: 'medCapFeedback', explainEl: 'medCapExplain',
@@ -3129,6 +3138,7 @@ try {
     (function initMedReto() {
       if (!$id('medRetoQuestion')) return;
       makeConversionGame({
+        gameKey: 'medidas-reto',
         questionEl: 'medRetoQuestion', inputEl: 'medRetoInput',
         checkBtn: 'medRetoCheckBtn', nextBtn: 'medRetoNextBtn',
         feedbackEl: 'medRetoFeedback', explainEl: 'medRetoExplain',
